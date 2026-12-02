@@ -2,9 +2,11 @@
  * Google Apps Script web app that receives website form submissions and saves
  * them to this spreadsheet. Setup: docs/register-interest-setup.md
  *
- * Script property (Project Settings > Script properties):
- *   SECRET  Same value as SHEET_WEBHOOK_SECRET on the website. Run setup() once
- *           to generate it.
+ * Script properties (Project Settings > Script properties):
+ *   SECRET         Same value as SHEET_WEBHOOK_SECRET on the website. Run setup()
+ *                  once to generate it.
+ *   DRAW_SHEET_ID  The separate prize draw settings spreadsheet. Run
+ *                  setupDrawSheet() once to create it.
  *
  * For each new row, Gmail emails a short alert to the comma-separated list the
  * website sends (its SHEET_NOTIFY_TO setting). That alert doesn't depend on the
@@ -65,33 +67,74 @@ function doGet(e) {
   }
 }
 
-// Prize draw settings: a small tab staff can edit. Each site reads its own tab
-// ("Draw settings", or "TEST - Draw settings" for the test site).
+// Prize draw settings live in their own spreadsheet, "Anamrina Prize Draw
+// Settings", kept apart from the leads. Its ID is the DRAW_SHEET_ID script
+// property, set by setupDrawSheet(). Each site reads its own tab ("Draw
+// settings", or "TEST - Draw settings" for the test site).
 // A blank Draw name means no draw is running. The prize is deliberately not
 // a setting: the site never names it, so it can change at the last minute.
 var DRAW_SETTINGS_ = [
-  ['Draw name', 'Roadshow prize draw', 'Shown on the entry and in the Sheet. Clear it to stop the draw.'],
+  ['Draw name', 'Roadshow prize draw', 'Saved with each entry. Clear it to stop the draw.'],
   ['Closes on', new Date(2027, 0, 31), 'Last day to enter. Entries close at midnight Irish time.'],
 ];
 
-function readDrawSettings_(label) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
-  var name = (label ? label + ' - ' : '') + 'Draw settings';
-  var sheet = ss.getSheetByName(name);
-  if (!sheet) {
-    sheet = ss.insertSheet(name);
-    sheet.getRange(1, 1, 1, 3).setValues([['Setting', 'Value', 'Help']]).setFontWeight('bold');
-    sheet.getRange(2, 1, DRAW_SETTINGS_.length, 3).setValues(DRAW_SETTINGS_);
-    sheet.getRange(3, 2).setNumberFormat('dd/mm/yyyy');
-    sheet.setFrozenRows(1);
-    sheet.autoResizeColumns(1, 3);
-  }
+function drawTabName_(label) {
+  return (label ? label + ' - ' : '') + 'Draw settings';
+}
 
+function createDrawTab_(ss, name) {
+  var sheet = ss.insertSheet(name);
+  sheet.getRange(1, 1, 1, 3).setValues([['Setting', 'Value', 'Help']]).setFontWeight('bold');
+  sheet.getRange(2, 1, DRAW_SETTINGS_.length, 3).setValues(DRAW_SETTINGS_);
+  sheet.getRange(3, 2).setNumberFormat('dd/mm/yyyy');
+  sheet.setFrozenRows(1);
+  sheet.autoResizeColumns(1, 3);
+  return sheet;
+}
+
+function readSettingsTab_(sheet) {
   var values = sheet.getRange(2, 1, Math.max(sheet.getLastRow() - 1, 1), 2).getValues();
   var settings = {};
   values.forEach(function (row) {
     settings[String(row[0]).trim().toLowerCase()] = row[1];
   });
+  return settings;
+}
+
+// Run once from the editor. Creates the "Anamrina Prize Draw Settings"
+// spreadsheet (or reuses it), moves any draw settings tabs out of the leads
+// spreadsheet into it, and logs its link.
+function setupDrawSheet() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('DRAW_SHEET_ID');
+  var drawSs = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Anamrina Prize Draw Settings');
+  props.setProperty('DRAW_SHEET_ID', drawSs.getId());
+
+  var leads = SpreadsheetApp.getActiveSpreadsheet();
+  ['', 'TEST'].forEach(function (label) {
+    var name = drawTabName_(label);
+    var tab = drawSs.getSheetByName(name) || createDrawTab_(drawSs, name);
+    var old = leads.getSheetByName(name);
+    if (old) {
+      var oldSettings = readSettingsTab_(old);
+      if (oldSettings['draw name'] !== undefined) tab.getRange(2, 2).setValue(oldSettings['draw name']);
+      if (oldSettings['closes on'] !== undefined) tab.getRange(3, 2).setValue(oldSettings['closes on']);
+      leads.deleteSheet(old);
+    }
+  });
+
+  var blank = drawSs.getSheetByName('Sheet1');
+  if (blank && drawSs.getSheets().length > 1 && blank.getLastRow() === 0) drawSs.deleteSheet(blank);
+  console.log('Draw settings spreadsheet: ' + drawSs.getUrl());
+}
+
+function readDrawSettings_(label) {
+  var id = PropertiesService.getScriptProperties().getProperty('DRAW_SHEET_ID');
+  if (!id) return { name: '', closesOn: '' }; // setupDrawSheet() not run yet: no draw
+
+  var ss = SpreadsheetApp.openById(id);
+  var name = drawTabName_(label);
+  var settings = readSettingsTab_(ss.getSheetByName(name) || createDrawTab_(ss, name));
 
   var closes = settings['closes on'];
   return {

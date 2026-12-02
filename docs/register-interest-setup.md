@@ -132,8 +132,9 @@ The prize draw QR code points to `https://www.anamrinarecruitment.com/win`. That
 register form with a draw banner and a tick box: *"Enter me into the prize draw. I've read and
 accept the draw terms."* The terms are at `/win/terms`.
 
-**Running a draw:** edit the **Draw settings** tab in the Sheet (the test site uses
-**TEST - Draw settings**). The tab is created automatically the first time `/win` is opened.
+**Running a draw:** the settings are kept apart from the leads, in their own Google Sheet,
+**Anamrina Prize Draw Settings**. Edit its **Draw settings** tab; the test site uses
+**TEST - Draw settings**.
 
 | Setting | Example | Notes |
 | --- | --- | --- |
@@ -191,6 +192,9 @@ With `UNDER_CONSTRUCTION=true`, every page redirects to `/under-construction`, e
 
 **If you change the script later,** use **Deploy → Manage deployments → Edit → Version: New version**.
 The script also serves the prize draw settings (`?draw=1`, or `?draw=TEST` for the test site).
+They come from the separate **Anamrina Prize Draw Settings** spreadsheet. To create it, choose
+**setupDrawSheet** in the function list and click **Run** once. That saves its ID as the
+`DRAW_SHEET_ID` script property. Until then, no draw runs.
 That keeps the same URL. A *new* deployment would get a new URL.
 
 Gmail allows about 100 alert emails a day from a personal Google account. Each recipient
