@@ -4,7 +4,8 @@ import { useRef, useState } from 'react';
 import Link from 'next/link';
 import { Arr, lbl } from '../components/reference/Primitives';
 import ContactFormHoneypot from '../components/ui/ContactFormHoneypot';
-import { buildContactSubmitPayload } from '../lib/contactFormClientGuards';
+import TurnstileWidget from '../components/ui/TurnstileWidget';
+import { buildContactSubmitPayload, resetBotCheck } from '../lib/contactFormClientGuards';
 import { trackContactForm } from '../components/GoogleAnalyticsAdvanced';
 
 const EMPTY = {
@@ -57,6 +58,7 @@ export default function RegisterForm() {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setSubmitError('');
 
     const found = validate(formData);
@@ -68,7 +70,7 @@ export default function RegisterForm() {
       const res = await fetch('/api/register-interest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(buildContactSubmitPayload(formData, formLoadedAt.current)),
+        body: JSON.stringify(buildContactSubmitPayload(formData, formLoadedAt.current, form)),
       });
       const body = await res.json().catch(() => ({}));
       if (!res.ok || !body.success) {
@@ -84,6 +86,7 @@ export default function RegisterForm() {
       );
     } finally {
       setLoading(false);
+      resetBotCheck(form);
     }
   };
 
@@ -139,6 +142,7 @@ export default function RegisterForm() {
       {wide.map(renderField)}
 
       <ContactFormHoneypot value={formData.companyWebsite} onChange={handleChange} />
+      <TurnstileWidget />
 
       <p style={{ fontSize: '0.75rem', color: '#718096', margin: '4px 0 18px' }}>
         We use these details only to contact you about your enquiry. See our{' '}

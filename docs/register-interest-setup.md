@@ -38,6 +38,51 @@ in DigitalOcean redeploys the site. No code change is needed.
 **TEST - Register Interest** and **TEST - Contact** tabs, so test submissions never mix with
 real leads.
 
+## Which site sent it
+
+Every email, Sheet row and Gmail alert includes a **Website** line, such as
+`https://anamrina-dev-et8zs.ondigitalocean.app`. It's taken from the request itself, so it
+can't be set wrongly. Email subjects are also marked:
+
+- `[TEST]` when `FORM_ENV_LABEL=TEST` is set.
+- Otherwise `[<site address>]` for anything other than anamrinarecruitment.com, for example
+  `[localhost:3000]` or `[whale-app-xxxx.ondigitalocean.app]`.
+- No prefix on the live domain.
+
+## Spam protection
+
+The shared code is in `app/lib/formSubmission.js` and `app/lib/spamGuards.js`.
+
+| Check | What happens |
+| --- | --- |
+| Hidden trap field filled in, form sent within 3 seconds, or open longer than an hour | Saved to the **Spam** tab, no alerts. The visitor sees success. |
+| A link or HTML in a name, company, role or phone field, or more than 2 links in a message | Saved to the **Spam** tab, no alerts. The visitor sees success. |
+| Turnstile check missing or failed (only when Turnstile is on) | Saved to the **Spam** tab, no alerts. The visitor sees success. |
+| The same person sends the same details again within 10 minutes | Not saved or emailed again. |
+| More than 5 submissions from one visitor in 15 minutes | Refused, with "Too many submissions". |
+| More than 20 submissions to one form in an hour, across the whole site | Refused, with a message to email info@ directly. The log shows `SITE-WIDE LIMIT`. |
+
+The Spam tab exists so that a real person caught by mistake is never lost. **Check it now
+and then.** It stores at most 60 rows an hour, so a flood can't fill the Sheet. All limits
+reset when the site redeploys.
+
+### Turnstile (recommended, free)
+
+Cloudflare Turnstile is a security check that most visitors never notice. To turn it on:
+
+1. Sign in at [dash.cloudflare.com](https://dash.cloudflare.com) (a free account), then go to
+   **Turnstile → Add widget**.
+2. Name it "Anamrina website" and add these hostnames: `anamrinarecruitment.com`,
+   `www.anamrinarecruitment.com`, `anamrina-dev-et8zs.ondigitalocean.app` and `localhost`.
+   Choose the **Managed** mode.
+3. Copy the **Site key** and **Secret key** into each site's settings:
+   - `NEXT_PUBLIC_TURNSTILE_SITE_KEY`: the site key. It's used when the site is built, so
+     redeploy after adding it.
+   - `TURNSTILE_SECRET_KEY`: the secret key, with **Encrypt** ticked.
+
+Set both keys or neither. With only the secret key, every submission goes to the Spam tab.
+If Cloudflare itself can't be reached, submissions are let through rather than blocked.
+
 ## Under construction
 
 With `UNDER_CONSTRUCTION=true`, every page redirects to `/under-construction`, except
@@ -93,6 +138,8 @@ Submit each form once with your own details, then check that:
 | `email: failing` | The GoDaddy SMTP login was refused (password changed, or the mailbox moved to Microsoft 365), or DigitalOcean is blocking the email port. |
 | Emails say `[NOT SAVED TO SHEET]` | Same causes as `sheet: failing`. Copy those submissions into the Sheet by hand. |
 | No Gmail alert | `SHEET_NOTIFY_TO` isn't set, or the daily Gmail limit has been reached. |
+| A real enquiry never arrived | Check the **Spam** tab and its **Reason** column. |
+| Visitors are told to email info@ directly | The site-wide hourly limit was reached. Look for `SITE-WIDE LIMIT` in the logs. |
 
 Look for lines starting with `[register-interest]`, `[send-email]` and `[form-health]` in
 App Platform → Runtime Logs. Those logs are cleared on each redeploy, so they aren't a record.

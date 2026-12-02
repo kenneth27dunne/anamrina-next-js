@@ -38,10 +38,16 @@ export function getMailConfig() {
   };
 }
 
-// "[TEST] " when FORM_ENV_LABEL is set, so emails from a test site are easy to tell apart.
-export function subjectPrefix() {
+const LIVE_HOSTS = ["anamrinarecruitment.com", "www.anamrinarecruitment.com"];
+
+// Marks emails that don't come from the live site: "[TEST] " when FORM_ENV_LABEL
+// is set, otherwise the site's own address, e.g. "[localhost:3000] ". Live
+// emails get no prefix.
+export function subjectPrefix(siteOrigin = "") {
   const label = process.env.FORM_ENV_LABEL?.trim();
-  return label ? `[${label}] ` : "";
+  if (label) return `[${label}] `;
+  const host = siteOrigin.replace(/^https?:\/\//, "");
+  return host && !LIVE_HOSTS.includes(host) ? `[${host}] ` : "";
 }
 
 export function smtpErrorMessage(error) {

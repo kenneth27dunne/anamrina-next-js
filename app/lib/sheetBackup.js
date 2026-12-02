@@ -43,7 +43,7 @@ async function callSheet(url, init) {
  * FORM_ENV_LABEL (e.g. "TEST") puts rows in a separate "TEST - <form>" tab.
  * SHEET_NOTIFY_TO is a comma-separated list the Sheet emails from Gmail for each new row.
  */
-export async function appendToSheet(form, fields) {
+export async function appendToSheet(form, fields, { notify = true } = {}) {
   const config = getSheetConfig();
   if (config.error) throw new Error(config.error);
 
@@ -55,7 +55,7 @@ export async function appendToSheet(form, fields) {
       secret: config.secret,
       form: label ? `${label} - ${form}` : form,
       fields,
-      notify: process.env.SHEET_NOTIFY_TO || "",
+      notify: notify ? process.env.SHEET_NOTIFY_TO || "" : "",
     }),
   });
 }

@@ -6,8 +6,9 @@ import { IoIosMail, IoIosPin } from "react-icons/io";
 import { LuAlarmClock } from "react-icons/lu";
 import { trackContactForm } from "../GoogleAnalyticsAdvanced";
 import { submitContactEmail } from "../../lib/submitContactEmail";
-import { buildContactSubmitPayload } from "../../lib/contactFormClientGuards";
+import { buildContactSubmitPayload, resetBotCheck } from "../../lib/contactFormClientGuards";
 import ContactFormHoneypot from "./ContactFormHoneypot";
+import TurnstileWidget from "./TurnstileWidget";
 
 
 export default function ContactForm({ Title, Description, isApply = false }) {
@@ -31,14 +32,16 @@ export default function ContactForm({ Title, Description, isApply = false }) {
   // Submit Form Data
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
     setLoading(true);
     setSuccessMessage("");
     setErrorMessage("");
 
     const result = await submitContactEmail(
-      buildContactSubmitPayload(formData, formLoadedAt.current)
+      buildContactSubmitPayload(formData, formLoadedAt.current, form)
     );
     setLoading(false);
+    resetBotCheck(form);
 
     if (result.ok) {
       setSuccessMessage("Message sent successfully!");
@@ -101,6 +104,7 @@ export default function ContactForm({ Title, Description, isApply = false }) {
               value={formData.companyWebsite}
               onChange={handleChange}
             />
+            <TurnstileWidget />
             <button
               type="submit"
               className="btn btn-primary mt-1"

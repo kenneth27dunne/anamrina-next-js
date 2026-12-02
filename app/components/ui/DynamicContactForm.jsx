@@ -8,8 +8,9 @@ import { IoIosMail, IoIosPin } from "react-icons/io";
 import { LuAlarmClock } from "react-icons/lu";
 import { Arr, lbl } from "../reference/Primitives";
 import { submitContactEmail } from "../../lib/submitContactEmail";
-import { buildContactSubmitPayload } from "../../lib/contactFormClientGuards";
+import { buildContactSubmitPayload, resetBotCheck } from "../../lib/contactFormClientGuards";
 import ContactFormHoneypot from "./ContactFormHoneypot";
+import TurnstileWidget from "./TurnstileWidget";
 
 const customSelectStyles = {
   control: (provided, state) => ({
@@ -242,6 +243,7 @@ export default function DynamicContactForm({ Title, Description, variant }) {
 
   const handleSubmit = async (e) => {
     e.preventDefault();
+    const form = e.currentTarget;
 
     const validationErrors = validate();
     setErrors(validationErrors);
@@ -253,9 +255,10 @@ export default function DynamicContactForm({ Title, Description, variant }) {
 
     setLoading(true);
     const result = await submitContactEmail(
-      buildContactSubmitPayload(formData, formLoadedAt.current)
+      buildContactSubmitPayload(formData, formLoadedAt.current, form)
     );
     setLoading(false);
+    resetBotCheck(form);
     if (result.ok) {
       setSuccessMessage("Message sent successfully!");
       setErrorMessage("");
@@ -357,6 +360,7 @@ export default function DynamicContactForm({ Title, Description, variant }) {
           value={formData.companyWebsite}
           onChange={handleChange}
         />
+        <TurnstileWidget />
         <button type="submit" className="btn-primary" disabled={loading} style={{ width: "100%", justifyContent: "center", padding: "15px" }}>
           {loading ? "Sending..." : (
             <>
@@ -471,6 +475,7 @@ export default function DynamicContactForm({ Title, Description, variant }) {
               value={formData.companyWebsite}
               onChange={handleChange}
             />
+            <TurnstileWidget />
             <div className="flex items-center gap-3">
               <button
                 type="submit"
