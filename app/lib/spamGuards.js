@@ -57,8 +57,32 @@ export function isDuplicate(form, email, row) {
   return hitOverLimit(key, 10 * 60 * 1000, 1);
 }
 
-/** Honeypot and fill-time checks. Returns a reason string, or null. */
-export function botSignalReason(raw) {
+/** Event (kiosk) sign-ups share one device: a higher whole-site cap, FORM_EVENT_LIMIT_PER_HOUR (default 150). */
+export function overEventLimit(form) {
+  return hitOverLimit(`event:${form}`, 60 * 60 * 1000, envInt("FORM_EVENT_LIMIT_PER_HOUR", 150));
+}
+
+/**
+ * Event mode: the request carries the EVENT_KIOSK_KEY from the staff link.
+ * Returns the event name to tag rows with, or null for a normal submission.
+ */
+export function kioskEventName(raw) {
+  const key = process.env.EVENT_KIOSK_KEY;
+  const given = raw?.kioskKey;
+  if (!key || typeof given !== "string" || given.length !== key.length) return null;
+  let diff = 0;
+  for (let i = 0; i < key.length; i += 1) diff |= key.charCodeAt(i) ^ given.charCodeAt(i);
+  if (diff !== 0) return null;
+  const name = typeof raw.eventName === "string" ? raw.eventName.replace(/[<>]/g, "").trim().slice(0, 80) : "";
+  return name || "Event";
+}
+
+/**
+ * Honeypot and fill-time checks. Returns a reason string, or null.
+ * `allowLongOpen` skips the maximum time, for event iPads left on the page
+ * and sign-ups queued offline and sent later.
+ */
+export function botSignalReason(raw, { allowLongOpen = false } = {}) {
   const honeypot = raw?.[HONEYPOT_KEY];
   if (typeof honeypot === "string" && honeypot.trim()) return "hidden field filled in";
 
@@ -67,7 +91,7 @@ export function botSignalReason(raw) {
   const elapsed = Date.now() - Number(raw?.[LOADED_AT_KEY]);
   if (!Number.isFinite(elapsed)) return "no form timestamp";
   if (elapsed < minMs) return "submitted too fast";
-  if (elapsed > maxMs) return "form open too long";
+  if (elapsed > maxMs && !allowLongOpen) return "form open too long";
   return null;
 }
 

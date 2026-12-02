@@ -5,6 +5,8 @@ import {
   botSignalReason,
   contentSpamReason,
   isDuplicate,
+  kioskEventName,
+  overEventLimit,
   overSiteLimit,
   overSpamSaveLimit,
   overVisitorLimit,
@@ -114,7 +116,8 @@ const fail = (status, error) => Response.json({ success: false, error }, { statu
  * Suspected spam is saved quietly to the "Spam" tab (no alerts) and the visitor
  * still sees success, so a real lead caught by mistake is never lost.
  *
- * config: { form, tag, title, fields, shortFieldKeys, longFieldKey, subject(data), replyName(data) }
+ * config: { form, tag, title, fields, shortFieldKeys, longFieldKey, subject(data), replyName(data),
+ *           allowEventMode }
  */
 export async function handleFormSubmission(req, config) {
   const { form, tag, fields } = config;
@@ -129,21 +132,35 @@ export async function handleFormSubmission(req, config) {
   const ip = getClientIp(req);
   const site = getSiteOrigin(req);
 
-  if (overVisitorLimit(form, ip)) {
-    console.info(`[${tag}] visitor rate limit`, { ip });
-    return fail(429, "Too many submissions. Please try again later.");
-  }
-  if (overSiteLimit(form)) {
-    console.error(`[${tag}] SITE-WIDE LIMIT reached: unusually many submissions this hour`);
-    return fail(
-      429,
-      `We're receiving an unusual number of messages right now. Please email us at ${FALLBACK_CONTACT}.`
-    );
+  // Event mode (staff iPad at a roadshow): one device signs up many people, so the
+  // per-visitor limit and Turnstile are skipped and a higher event cap applies.
+  const eventName = config.allowEventMode ? kioskEventName(raw) : null;
+  const tagRow = (row) => (eventName ? { Website: site, Event: eventName, ...row } : { Website: site, ...row });
+
+  if (eventName) {
+    if (overEventLimit(form)) {
+      console.error(`[${tag}] EVENT LIMIT reached for ${eventName}`);
+      return fail(429, "Too many sign-ups this hour. Please wait a few minutes and try again.");
+    }
+  } else {
+    if (overVisitorLimit(form, ip)) {
+      console.info(`[${tag}] visitor rate limit`, { ip });
+      return fail(429, "Too many submissions. Please try again later.");
+    }
+    if (overSiteLimit(form)) {
+      console.error(`[${tag}] SITE-WIDE LIMIT reached: unusually many submissions this hour`);
+      return fail(
+        429,
+        `We're receiving an unusual number of messages right now. Please email us at ${FALLBACK_CONTACT}.`
+      );
+    }
   }
 
-  const spamBase = { Website: site, ...looseRow(raw, fields) };
+  const spamBase = tagRow(looseRow(raw, fields));
 
-  const botReason = botSignalReason(raw) || (await turnstileReason(raw?.turnstileToken, ip));
+  const botReason =
+    botSignalReason(raw, { allowLongOpen: Boolean(eventName) }) ||
+    (eventName ? null : await turnstileReason(raw?.turnstileToken, ip));
   if (botReason) {
     await saveSpam(form, spamBase, botReason, tag);
     return ok();
@@ -161,7 +178,7 @@ export async function handleFormSubmission(req, config) {
     return ok();
   }
 
-  const row = { Website: site, ...toRow(data, fields) };
+  const row = tagRow(toRow(data, fields));
 
   if (isDuplicate(form, data.email, row)) {
     console.info(`[${tag}] duplicate within 10 minutes, not saved again`);
@@ -182,7 +199,7 @@ export async function handleFormSubmission(req, config) {
   try {
     const info = await sendNotification({
       title: config.title,
-      subject: config.subject(data),
+      subject: `${config.subject(data)}${eventName ? ` - at ${eventName}` : ""}`,
       row,
       replyTo: { name: config.replyName(data), address: data.email },
       sheetSaved,

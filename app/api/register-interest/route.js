@@ -19,5 +19,6 @@ export async function POST(req) {
     shortFieldKeys: ["firstName", "lastName", "businessName", "role", "phone"],
     subject: (d) => `New registration of interest: ${d.firstName} ${d.lastName} (${d.businessName})`,
     replyName: (d) => `${d.firstName} ${d.lastName}`,
+    allowEventMode: true,
   });
 }

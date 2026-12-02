@@ -30,6 +30,7 @@ Variables**. Tick **Encrypt** for the secret.
 | `SHEET_WEBHOOK_URL` | the web app URL (the same for both) | the same |
 | `SHEET_WEBHOOK_SECRET` | the `SECRET` script property (the same for both) | the same |
 | `UNDER_CONSTRUCTION` | `false` | `true` until the redesign is approved |
+| `EVENT_KIOSK_KEY` | its own random key | a different random key (encrypted) |
 
 A list is written like `a@anamrinarecruitment.com, b@anamrinarecruitment.com`. Changing a list
 in DigitalOcean redeploys the site. No code change is needed.
@@ -82,6 +83,48 @@ Cloudflare Turnstile is a security check that most visitors never notice. To tur
 
 Set both keys or neither. With only the secret key, every submission goes to the Spam tab.
 If Cloudflare itself can't be reached, submissions are let through rather than blocked.
+
+## Event mode (roadshow iPad)
+
+At events, one iPad signs up many visitors, often on patchy venue Wi-Fi. Event mode makes
+the Register Your Interest page suitable for that.
+
+**Setup, once per site:** add `EVENT_KIOSK_KEY` to the site's settings in DigitalOcean. Use a
+long random value with **Encrypt** ticked, and a different one on each site. Generate one with:
+
+```powershell
+-join ((1..24) | ForEach-Object { '{0:x}' -f (Get-Random -Maximum 16) })
+```
+
+**At each event:** on the iPad, open this link once:
+
+```
+https://www.anamrinarecruitment.com/register?kiosk=<EVENT_KIOSK_KEY>&event=<Event name>
+```
+
+For example, `&event=Accountex%20Dublin%202027` (`%20` is a space). The key and event name are
+saved on the iPad and removed from the address bar, so visitors don't see them. Reloading the
+page keeps event mode on.
+
+What changes on that iPad:
+
+- **No per-visitor limit.** Event sign-ups share their own limit of 150 an hour, set with
+  `FORM_EVENT_LIMIT_PER_HOUR`.
+- **No Turnstile check**, and the page can stay open all day.
+- **The form clears itself** 6 seconds after "Thank you", or straight away with
+  **Register another person**. A half-filled form is cleared after 3 minutes without typing.
+- **Offline queue.** If the Wi-Fi drops or the site can't save, the visitor still sees
+  "Thank you". The sign-up is kept on the iPad and retried every 30 seconds and as soon as the
+  connection is back.
+- **A staff line at the bottom** shows the event name and how many sign-ups are waiting to send.
+  **Before leaving an event, check it says "all sign-ups sent".** Sign-ups still waiting
+  are stored only on that iPad.
+- **Every row and email is tagged.** Rows get an **Event** column, and the email subject ends
+  with "- at <Event name>".
+- **Exit** on the staff line turns event mode off on that device.
+
+The hidden trap field and the link checks still apply. If the key ever leaks, change
+`EVENT_KIOSK_KEY` and reopen the link on the iPad with the new key.
 
 ## Under construction
 

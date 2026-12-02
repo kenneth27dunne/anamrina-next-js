@@ -2,7 +2,8 @@
 // (see scripts/google-sheet-webhook.gs and docs/register-interest-setup.md).
 // The Sheet is the durable record; email is only a notification on top of it.
 
-const SHEET_TIMEOUT_MS = 15000;
+// Apps Script is sometimes slow to start, so allow it a generous time.
+const SHEET_TIMEOUT_MS = 25000;
 
 function getSheetConfig() {
   const url = process.env.SHEET_WEBHOOK_URL;
