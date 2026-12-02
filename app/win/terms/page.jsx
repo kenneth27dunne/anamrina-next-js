@@ -18,7 +18,7 @@ const body = 'space-y-3 text-gray-700';
 
 export default async function PrizeDrawTerms() {
   const draw = await getOpenDraw();
-  const closes = draw ? `11:59pm Irish time on ${draw.closesLabel}` : 'the closing date shown on the entry page';
+  const closes = draw ? `11:59pm Irish time on ${draw.closesLabel}` : '11:59pm Irish time on the closing date announced for the draw';
 
   return (
     <div className="min-h-screen bg-gray-50">
