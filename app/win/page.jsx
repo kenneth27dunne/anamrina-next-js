@@ -4,7 +4,7 @@ import Hero from '../components/strapiComponents/Hero';
 import { getOpenDraw } from '../lib/prizeDraw';
 
 // The prize draw QR code points here. Which draw is running (name and closing date)
-// comes from the "Draw settings" tab of the Google Sheet, so the printed QR code never
+// comes from the prize draw settings spreadsheet, so the printed QR code never
 // has to change. The prize itself is never named on the site, so it can change at the
 // last minute. With no open draw this is the normal register page.
 

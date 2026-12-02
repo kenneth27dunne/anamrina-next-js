@@ -3,7 +3,7 @@ import Link from 'next/link';
 import { getOpenDraw } from '../../lib/prizeDraw';
 
 // Terms for the prize draw on /win. The draw name and closing date come from
-// the "Draw settings" tab of the Google Sheet, so this page stays in step with it.
+// the prize draw settings spreadsheet, so this page stays in step with it.
 
 export const dynamic = 'force-dynamic';
 

@@ -1,6 +1,7 @@
-// Prize draw settings for /win, read from the "Draw settings" tab of the Google
-// Sheet (see scripts/google-sheet-webhook.gs). Staff change the draw name and
-// closing date there; the site picks the change up within a few minutes.
+// Prize draw settings for /win, read through the Google Apps Script web app from
+// the "Anamrina Prize Draw Settings" spreadsheet (see scripts/google-sheet-webhook.gs).
+// Staff add one row per draw with start and end dates; the script returns the
+// draw running today and the site picks up changes within a few minutes.
 // The prize is deliberately never shown, so it can change at the last minute.
 //
 // If the settings can't be read, the last good copy is used. With no copy at all,
@@ -53,6 +54,7 @@ async function fetchSettings() {
     if (!body?.ok || !body.draw) throw new Error(body?.error || `Draw settings responded ${res.status}`);
     return {
       name: String(body.draw.name || "").trim().slice(0, 80),
+      opensOn: normaliseDate(body.draw.opensOn),
       closesOn: normaliseDate(body.draw.closesOn),
     };
   } finally {
@@ -92,12 +94,14 @@ export async function drawEntryValue(clientDrawName, now = new Date()) {
 
 /**
  * The draw that is open right now, or null.
- * Returns { name, closesOn: "yyyy-mm-dd", closesLabel: "31 January 2027" }.
+ * Returns { name, opensOn, closesOn: "yyyy-mm-dd", closesLabel: "31 January 2027" }.
  * A draw with no closing date is treated as closed, so it can't run forever by mistake.
  */
 export async function getOpenDraw(now = new Date()) {
   const settings = await getSettings();
   if (!settings?.name || !settings.closesOn) return null;
-  if (todayInIreland(now) > settings.closesOn) return null;
+  const today = todayInIreland(now);
+  if (today > settings.closesOn) return null;
+  if (settings.opensOn && today < settings.opensOn) return null;
   return { ...settings, closesLabel: formatClosingDate(settings.closesOn) };
 }

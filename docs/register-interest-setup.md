@@ -133,23 +133,34 @@ register form with a draw banner and a tick box: *"Enter me into the prize draw.
 accept the draw terms."* The terms are at `/win/terms`.
 
 **Running a draw:** the settings are kept apart from the leads, in their own Google Sheet,
-**Anamrina Prize Draw Settings**. Edit its **Draw settings** tab; the test site uses
-**TEST - Draw settings**.
+**Anamrina Prize Draw Settings**. The live site reads its **Prize draws** tab; the test site
+reads **TEST - Prize draws**. Each draw is one row:
 
-| Setting | Example | Notes |
+| Column | Example | Notes |
 | --- | --- | --- |
-| Draw name | `Roadshow prize draw` | Saved with each entry. Clear it to stop the draw. |
-| Closes on | `31/01/2027` | The last day to enter. Entries close at midnight Irish time. |
+| Draw name | `Roadshow prize draw` | Saved with each entry. |
+| Prize (not shown on the website) | `€250 voucher` | For staff records only. |
+| Start date | `02/12/2026` | The first day to enter. Double-click the cell to pick a date. |
+| End date | `31/01/2027` | The last day to enter. Entries close at midnight Irish time. |
+| Status (automatic) | `Running now` | Worked out from the dates. Don't type in it. |
+| Notes | | Anything useful, such as who picked the winner. |
 
-The site picks up changes within about 3 minutes, with no redeploy. For a new seasonal draw,
-change both values. The printed QR code stays the same.
+Status shows **Running now** (on the website today), **Scheduled** (starts later),
+**Finished** or **Needs dates**. Only a draw that's running appears on `/win`.
+
+- **New seasonal draw:** add a row with its dates. You can add it weeks ahead; it starts by itself.
+- **Stop a draw early:** change its end date to yesterday, or delete the row.
+- **Two draws overlap:** the one that started most recently is shown.
+
+Keep old rows as a record. The site picks up changes within about 3 minutes, with no redeploy.
+The printed QR code stays the same.
 
 The site never names the prize. It says "for a chance to win", and the terms refer to the prize
 advertised at the event or in promotional materials. The prize can change at the last minute
 without touching the website.
 
-When no draw is open (the name is blank, the closing date has passed, or the Sheet can't be
-read and the site has no earlier copy), `/win` shows the normal register form. Sign-ups are
+When no draw is running (no row says Running now, or the Sheet can't be read and the site has
+no earlier copy), `/win` shows the normal register form. Sign-ups are
 never blocked.
 
 **What each entry records:**
@@ -191,11 +202,12 @@ With `UNDER_CONSTRUCTION=true`, every page redirects to `/under-construction`, e
 5. Put the URL and the `SECRET` (Project Settings → Script properties) into the settings above.
 
 **If you change the script later,** use **Deploy → Manage deployments → Edit → Version: New version**.
+That keeps the same URL. A *new* deployment would get a new URL.
+
 The script also serves the prize draw settings (`?draw=1`, or `?draw=TEST` for the test site).
 They come from the separate **Anamrina Prize Draw Settings** spreadsheet. To create it, choose
 **setupDrawSheet** in the function list and click **Run** once. That saves its ID as the
-`DRAW_SHEET_ID` script property. Until then, no draw runs.
-That keeps the same URL. A *new* deployment would get a new URL.
+`DRAW_SHEET_ID` script property and sets up both **Prize draws** tabs. Until then, no draw runs.
 
 Gmail allows about 100 alert emails a day from a personal Google account. Each recipient
 counts towards that.

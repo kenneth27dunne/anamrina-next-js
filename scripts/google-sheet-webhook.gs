@@ -67,82 +67,130 @@ function doGet(e) {
   }
 }
 
-// Prize draw settings live in their own spreadsheet, "Anamrina Prize Draw
-// Settings", kept apart from the leads. Its ID is the DRAW_SHEET_ID script
-// property, set by setupDrawSheet(). Each site reads its own tab ("Draw
-// settings", or "TEST - Draw settings" for the test site).
-// A blank Draw name means no draw is running. The prize is deliberately not
-// a setting: the site never names it, so it can change at the last minute.
-var DRAW_SETTINGS_ = [
-  ['Draw name', 'Roadshow prize draw', 'Saved with each entry. Clear it to stop the draw.'],
-  ['Closes on', new Date(2027, 0, 31), 'Last day to enter. Entries close at midnight Irish time.'],
+// Prize draws live in their own spreadsheet, "Anamrina Prize Draw Settings",
+// kept apart from the leads. Its ID is the DRAW_SHEET_ID script property, set by
+// setupDrawSheet(). Each site reads its own tab: "Prize draws", or
+// "TEST - Prize draws" for the test site.
+//
+// One row per draw. The draw that is running today (start date <= today <= end
+// date, Irish time) is shown on /win. Future draws can be added in advance.
+// The Prize column is for staff only: the website never names the prize, so it
+// can change at the last minute.
+var DRAW_HEADERS_ = ['Draw name', 'Prize (not shown on the website)', 'Start date', 'End date', 'Status (automatic)', 'Notes'];
+var DRAW_HEADER_NOTES_ = [
+  'Shown in the Sheet with each entry, e.g. "Spring roadshow draw".',
+  'For your records only. The website just says "for a chance to win".',
+  'First day people can enter. Double-click the cell to pick a date.',
+  'Last day to enter. Entries close at midnight Irish time.',
+  'Worked out automatically. Only a draw that says "Running now" appears on the website.',
+  'Anything useful, e.g. who picked the winner and when.',
 ];
+var IRISH_TIME_ = 'Europe/Dublin';
 
 function drawTabName_(label) {
-  return (label ? label + ' - ' : '') + 'Draw settings';
+  return (label ? label + ' - ' : '') + 'Prize draws';
 }
 
-function createDrawTab_(ss, name) {
+function createDrawTab_(ss, name, firstRow) {
   var sheet = ss.insertSheet(name);
-  sheet.getRange(1, 1, 1, 3).setValues([['Setting', 'Value', 'Help']]).setFontWeight('bold');
-  sheet.getRange(2, 1, DRAW_SETTINGS_.length, 3).setValues(DRAW_SETTINGS_);
-  sheet.getRange(3, 2).setNumberFormat('dd/mm/yyyy');
+  var header = sheet.getRange(1, 1, 1, DRAW_HEADERS_.length);
+  header.setValues([DRAW_HEADERS_]).setFontWeight('bold').setBackground('#1c2d40').setFontColor('#ffffff')
+    .setWrap(true).setVerticalAlignment('middle');
+  DRAW_HEADER_NOTES_.forEach(function (note, i) { sheet.getRange(1, i + 1).setNote(note); });
   sheet.setFrozenRows(1);
-  sheet.autoResizeColumns(1, 3);
+  sheet.setRowHeight(1, 42);
+  [200, 220, 110, 110, 150, 280].forEach(function (width, i) { sheet.setColumnWidth(i + 1, width); });
+
+  // Date picker and a clear date format on the start and end dates.
+  var dates = sheet.getRange('C2:D1000');
+  dates.setNumberFormat('dd/mm/yyyy');
+  dates.setDataValidation(SpreadsheetApp.newDataValidation().requireDate()
+    .setHelpText('Enter a date, e.g. 31/01/2027. Double-click to pick one.').setAllowInvalid(false).build());
+
+  // Status works itself out from the dates.
+  sheet.getRange('E2').setFormula(
+    '=ARRAYFORMULA(IF(A2:A="", "", IF((C2:C="")+(D2:D="")>0, "Needs dates", ' +
+    'IF(TODAY()<C2:C, "Scheduled", IF(TODAY()>D2:D, "Finished", "Running now")))))');
+  sheet.getRange('E2:E1000').setFontWeight('bold');
+  sheet.getRange('E1:E1000').protect().setDescription('Status is automatic').setWarningOnly(true);
+
+  var status = sheet.getRange('E2:E1000');
+  sheet.setConditionalFormatRules([
+    ['Running now', '#d9f2e3', '#1e6b3a'],
+    ['Scheduled', '#fff4d6', '#8a6100'],
+    ['Finished', '#eeeeee', '#666666'],
+    ['Needs dates', '#fde2e1', '#a12622'],
+  ].map(function (rule) {
+    return SpreadsheetApp.newConditionalFormatRule().whenTextEqualTo(rule[0])
+      .setBackground(rule[1]).setFontColor(rule[2]).setRanges([status]).build();
+  }));
+
+  if (firstRow) {
+    sheet.getRange(2, 1, 1, 4).setValues([firstRow.slice(0, 4)]);
+    if (firstRow[5]) sheet.getRange(2, 6).setValue(firstRow[5]);
+  }
   return sheet;
 }
 
-function readSettingsTab_(sheet) {
-  var values = sheet.getRange(2, 1, Math.max(sheet.getLastRow() - 1, 1), 2).getValues();
-  var settings = {};
-  values.forEach(function (row) {
-    settings[String(row[0]).trim().toLowerCase()] = row[1];
-  });
-  return settings;
+function dateKey_(value, tz) {
+  return value instanceof Date ? Utilities.formatDate(value, tz, 'yyyy-MM-dd') : '';
 }
 
-// Run once from the editor. Creates the "Anamrina Prize Draw Settings"
-// spreadsheet (or reuses it), moves any draw settings tabs out of the leads
-// spreadsheet into it, and logs its link.
+// Run once from the editor (safe to run again). Creates the "Anamrina Prize Draw
+// Settings" spreadsheet, or reuses it, and makes sure both tabs exist. Older
+// "Draw settings" tabs (in either spreadsheet) are converted and removed.
 function setupDrawSheet() {
   var props = PropertiesService.getScriptProperties();
   var id = props.getProperty('DRAW_SHEET_ID');
   var drawSs = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Anamrina Prize Draw Settings');
   props.setProperty('DRAW_SHEET_ID', drawSs.getId());
+  drawSs.setSpreadsheetTimeZone(IRISH_TIME_);
 
   var leads = SpreadsheetApp.getActiveSpreadsheet();
   ['', 'TEST'].forEach(function (label) {
-    var name = drawTabName_(label);
-    var tab = drawSs.getSheetByName(name) || createDrawTab_(drawSs, name);
-    var old = leads.getSheetByName(name);
+    var oldName = (label ? label + ' - ' : '') + 'Draw settings';
+    var old = drawSs.getSheetByName(oldName) || leads.getSheetByName(oldName);
+    var firstRow = null;
     if (old) {
-      var oldSettings = readSettingsTab_(old);
-      if (oldSettings['draw name'] !== undefined) tab.getRange(2, 2).setValue(oldSettings['draw name']);
-      if (oldSettings['closes on'] !== undefined) tab.getRange(3, 2).setValue(oldSettings['closes on']);
-      leads.deleteSheet(old);
+      var settings = {};
+      old.getRange(2, 1, Math.max(old.getLastRow() - 1, 1), 2).getValues().forEach(function (row) {
+        settings[String(row[0]).trim().toLowerCase()] = row[1];
+      });
+      if (settings['draw name']) {
+        firstRow = [settings['draw name'], '', new Date(), settings['closes on'] || '', '', 'Moved from the old settings tab.'];
+      }
     }
+    if (!drawSs.getSheetByName(drawTabName_(label))) createDrawTab_(drawSs, drawTabName_(label), firstRow);
+    if (old) old.getParent().deleteSheet(old);
   });
 
   var blank = drawSs.getSheetByName('Sheet1');
   if (blank && drawSs.getSheets().length > 1 && blank.getLastRow() === 0) drawSs.deleteSheet(blank);
-  console.log('Draw settings spreadsheet: ' + drawSs.getUrl());
+  console.log('Prize draw spreadsheet: ' + drawSs.getUrl());
 }
 
+// The draw running today, as { name, opensOn, closesOn } ("yyyy-mm-dd"), or a
+// blank name when none is. If several overlap, the one that started last wins.
 function readDrawSettings_(label) {
+  var none = { name: '', opensOn: '', closesOn: '' };
   var id = PropertiesService.getScriptProperties().getProperty('DRAW_SHEET_ID');
-  if (!id) return { name: '', closesOn: '' }; // setupDrawSheet() not run yet: no draw
+  if (!id) return none; // setupDrawSheet() not run yet: no draw
 
   var ss = SpreadsheetApp.openById(id);
-  var name = drawTabName_(label);
-  var settings = readSettingsTab_(ss.getSheetByName(name) || createDrawTab_(ss, name));
+  var sheet = ss.getSheetByName(drawTabName_(label));
+  if (!sheet || sheet.getLastRow() < 2) return none;
 
-  var closes = settings['closes on'];
-  return {
-    name: String(settings['draw name'] || '').trim().slice(0, 80),
-    closesOn: closes instanceof Date
-      ? Utilities.formatDate(closes, ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd')
-      : String(closes || '').trim().slice(0, 10),
-  };
+  var tz = ss.getSpreadsheetTimeZone();
+  var today = Utilities.formatDate(new Date(), IRISH_TIME_, 'yyyy-MM-dd');
+  var best = none;
+  sheet.getRange(2, 1, sheet.getLastRow() - 1, 4).getValues().forEach(function (row) {
+    var name = String(row[0] || '').trim().slice(0, 80);
+    var start = dateKey_(row[2], tz);
+    var end = dateKey_(row[3], tz);
+    if (!name || !start || !end || today < start || today > end) return;
+    if (!best.name || start > best.opensOn) best = { name: name, opensOn: start, closesOn: end };
+  });
+  return best;
 }
 
 function appendRow_(form, fields) {
