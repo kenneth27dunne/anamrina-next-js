@@ -2,7 +2,7 @@ import React from 'react';
 import Link from 'next/link';
 import { getOpenDraw } from '../../lib/prizeDraw';
 
-// Terms for the prize draw on /win. The draw name, prize and closing date come from
+// Terms for the prize draw on /win. The draw name and closing date come from
 // the "Draw settings" tab of the Google Sheet, so this page stays in step with it.
 
 export const dynamic = 'force-dynamic';
@@ -18,7 +18,6 @@ const body = 'space-y-3 text-gray-700';
 
 export default async function PrizeDrawTerms() {
   const draw = await getOpenDraw();
-  const prize = draw?.prize || 'the prize shown on the entry page';
   const closes = draw ? `11:59pm Irish time on ${draw.closesLabel}` : 'the closing date shown on the entry page';
 
   return (
@@ -28,7 +27,7 @@ export default async function PrizeDrawTerms() {
           <div className="max-w-4xl mx-auto text-center">
             <h1 className="text-4xl md:text-5xl font-bold mb-6">Prize Draw Terms</h1>
             <p className="text-xl text-gray-300">
-              {draw ? `${draw.name}: win ${draw.prize}` : 'Terms and conditions for our prize draws'}
+              {draw ? `Terms and conditions for the ${draw.name}` : 'Terms and conditions for our prize draws'}
             </p>
           </div>
         </div>
@@ -73,8 +72,8 @@ export default async function PrizeDrawTerms() {
               <h2 className={h2}>4. The prize</h2>
               <div className={body}>
                 <p>
-                  One winner will receive {prize}. There&apos;s no cash alternative and the prize can&apos;t be
-                  transferred. If the prize becomes unavailable, we may replace it with one of equal or greater value.
+                  One winner will receive the prize we advertise at the event or in our promotional materials
+                  at the time they enter. There&apos;s no cash alternative and the prize can&apos;t be transferred. If the prize becomes unavailable, we may replace it with one of equal or greater value.
                 </p>
               </div>
             </section>

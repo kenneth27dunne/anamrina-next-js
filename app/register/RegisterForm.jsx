@@ -45,7 +45,7 @@ function validate(data) {
 }
 
 /**
- * draw: the open prize draw on /win ({ name, prize, closesLabel }), or null on /register.
+ * draw: the open prize draw on /win ({ name, closesLabel }), or null on /register.
  */
 export default function RegisterForm({ draw = null }) {
   const formLoadedAt = useRef(Date.now());
@@ -151,9 +151,7 @@ export default function RegisterForm({ draw = null }) {
         <h2 className="text-3xl font-bold mb-4">Thank You!</h2>
         <p className="text-lg text-gray-600 mb-2">Your interest has been registered successfully.</p>
         {enteredDraw && draw && (
-          <p className="text-lg text-gray-600 mb-2">
-            You&apos;re in the draw for {draw.prize}. Good luck!
-          </p>
+          <p className="text-lg text-gray-600 mb-2">You&apos;re in the prize draw. Good luck!</p>
         )}
         <p className="text-sm text-gray-500">We&apos;ll be in touch with you soon.</p>
         {event && (
@@ -230,7 +228,7 @@ export default function RegisterForm({ draw = null }) {
             style={{ width: '20px', height: '20px', marginTop: '2px', flexShrink: 0 }}
           />
           <span style={{ fontSize: '0.9rem', color: '#2D3748' }}>
-            Enter me into the prize draw for {draw.prize}. I&apos;ve read and accept the{' '}
+            Enter me into the prize draw. I&apos;ve read and accept the{' '}
             <Link href="/win/terms" target="_blank" style={{ textDecoration: 'underline' }}>
               draw terms
             </Link>

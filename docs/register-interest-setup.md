@@ -129,8 +129,8 @@ The hidden trap field and the link checks still apply. If the key ever leaks, ch
 ## Prize draw (/win)
 
 The prize draw QR code points to `https://www.anamrinarecruitment.com/win`. That page is the
-register form with a draw banner and a tick box: *"Enter me into the prize draw for … I've read
-and accept the draw terms."* The terms are at `/win/terms`.
+register form with a draw banner and a tick box: *"Enter me into the prize draw. I've read and
+accept the draw terms."* The terms are at `/win/terms`.
 
 **Running a draw:** edit the **Draw settings** tab in the Sheet (the test site uses
 **TEST - Draw settings**). The tab is created automatically the first time `/win` is opened.
@@ -138,11 +138,14 @@ and accept the draw terms."* The terms are at `/win/terms`.
 | Setting | Example | Notes |
 | --- | --- | --- |
 | Draw name | `Roadshow prize draw` | Saved with each entry. Clear it to stop the draw. |
-| Prize | `a €250 voucher` | Finishes "for a chance to win …" on the page and in the terms. |
 | Closes on | `31/01/2027` | The last day to enter. Entries close at midnight Irish time. |
 
 The site picks up changes within about 3 minutes, with no redeploy. For a new seasonal draw,
-change the three values. The printed QR code stays the same.
+change both values. The printed QR code stays the same.
+
+The site never names the prize. It says "for a chance to win", and the terms refer to the prize
+advertised at the event or in promotional materials. The prize can change at the last minute
+without touching the website.
 
 When no draw is open (the name is blank, the closing date has passed, or the Sheet can't be
 read and the site has no earlier copy), `/win` shows the normal register form. Sign-ups are

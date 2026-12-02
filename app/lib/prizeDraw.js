@@ -1,6 +1,7 @@
 // Prize draw settings for /win, read from the "Draw settings" tab of the Google
-// Sheet (see scripts/google-sheet-webhook.gs). Staff change the draw name, prize
-// and closing date there; the site picks the change up within a few minutes.
+// Sheet (see scripts/google-sheet-webhook.gs). Staff change the draw name and
+// closing date there; the site picks the change up within a few minutes.
+// The prize is deliberately never shown, so it can change at the last minute.
 //
 // If the settings can't be read, the last good copy is used. With no copy at all,
 // /win behaves like the normal register page, so sign-ups are never blocked.
@@ -52,7 +53,6 @@ async function fetchSettings() {
     if (!body?.ok || !body.draw) throw new Error(body?.error || `Draw settings responded ${res.status}`);
     return {
       name: String(body.draw.name || "").trim().slice(0, 80),
-      prize: String(body.draw.prize || "").trim().slice(0, 120),
       closesOn: normaliseDate(body.draw.closesOn),
     };
   } finally {
@@ -92,7 +92,7 @@ export async function drawEntryValue(clientDrawName, now = new Date()) {
 
 /**
  * The draw that is open right now, or null.
- * Returns { name, prize, closesOn: "yyyy-mm-dd", closesLabel: "31 January 2027" }.
+ * Returns { name, closesOn: "yyyy-mm-dd", closesLabel: "31 January 2027" }.
  * A draw with no closing date is treated as closed, so it can't run forever by mistake.
  */
 export async function getOpenDraw(now = new Date()) {

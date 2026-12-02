@@ -67,10 +67,10 @@ function doGet(e) {
 
 // Prize draw settings: a small tab staff can edit. Each site reads its own tab
 // ("Draw settings", or "TEST - Draw settings" for the test site).
-// A blank Draw name means no draw is running.
+// A blank Draw name means no draw is running. The prize is deliberately not
+// a setting: the site never names it, so it can change at the last minute.
 var DRAW_SETTINGS_ = [
   ['Draw name', 'Roadshow prize draw', 'Shown on the entry and in the Sheet. Clear it to stop the draw.'],
-  ['Prize', 'a €250 voucher', 'Finishes the sentence "for a chance to win ...".'],
   ['Closes on', new Date(2027, 0, 31), 'Last day to enter. Entries close at midnight Irish time.'],
 ];
 
@@ -82,7 +82,7 @@ function readDrawSettings_(label) {
     sheet = ss.insertSheet(name);
     sheet.getRange(1, 1, 1, 3).setValues([['Setting', 'Value', 'Help']]).setFontWeight('bold');
     sheet.getRange(2, 1, DRAW_SETTINGS_.length, 3).setValues(DRAW_SETTINGS_);
-    sheet.getRange(4, 2).setNumberFormat('dd/mm/yyyy');
+    sheet.getRange(3, 2).setNumberFormat('dd/mm/yyyy');
     sheet.setFrozenRows(1);
     sheet.autoResizeColumns(1, 3);
   }
@@ -96,7 +96,6 @@ function readDrawSettings_(label) {
   var closes = settings['closes on'];
   return {
     name: String(settings['draw name'] || '').trim().slice(0, 80),
-    prize: String(settings['prize'] || '').trim().slice(0, 120),
     closesOn: closes instanceof Date
       ? Utilities.formatDate(closes, ss.getSpreadsheetTimeZone(), 'yyyy-MM-dd')
       : String(closes || '').trim().slice(0, 10),
