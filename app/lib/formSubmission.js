@@ -35,6 +35,9 @@ function readFields(raw, fields) {
     const value = typeof raw?.[field.key] === "string" ? raw[field.key].trim() : "";
     if (!value && field.required) return { error: `${field.label} is required.` };
     if (value.length > field.max) return { error: `${field.label} is too long.` };
+    if (value && field.options && !field.options.includes(value)) {
+      return { error: `Please choose an answer for ${field.label}.` };
+    }
     if (value && field.type === "email" && !EMAIL_RE.test(value)) {
       return { error: "Please enter a valid email address." };
     }

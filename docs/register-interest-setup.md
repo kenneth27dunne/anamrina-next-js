@@ -9,7 +9,13 @@ Both forms (`/register` and the contact form) handle each submission in this ord
 3. **Gmail alert** from the Sheet itself to everyone in `SHEET_NOTIFY_TO`. That alert doesn't
    depend on GoDaddy or DigitalOcean.
 
-The visitor sees "Thank you" if the Sheet **or** the email worked. If both failed, they see an
+The register form has two steps: **Your business** (business name, role, and how cloud-based the
+practice is) and then **Your details** (name, phone, email and, on `/win`, the draw box). The
+cloud question's wording and answers are in `app/lib/registerOptions.js`; the site only accepts
+those answers, and saves the chosen one in a **Cloud setup** column.
+
+The visitor sees a confirmation if the Sheet **or** the email worked, and after 5 seconds the
+form resets for the next person. If both failed, they see an
 error asking them to try again or email info@anamrinarecruitment.com. The site never shows a
 success message when nothing was saved.
 

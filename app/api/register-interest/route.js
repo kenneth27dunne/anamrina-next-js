@@ -1,5 +1,6 @@
 import { handleFormSubmission } from "../../lib/formSubmission";
 import { drawEntryValue } from "../../lib/prizeDraw";
+import { CLOUD_SETUP_VALUES } from "../../lib/registerOptions";
 
 // Which page the sign-up came from: /register (the original QR code and site links)
 // or /win (the prize draw QR code).
@@ -21,6 +22,7 @@ const FIELDS = [
   { key: "lastName", label: "Last Name", max: 80, required: true },
   { key: "businessName", label: "Business Name", max: 200, required: true },
   { key: "role", label: "Role", max: 120, required: true },
+  { key: "cloudSetup", label: "Cloud setup", max: 60, required: true, options: CLOUD_SETUP_VALUES },
   { key: "phone", label: "Phone", max: 40, required: true, type: "phone" },
   { key: "email", label: "Email", max: 254, required: true, type: "email" },
 ];
