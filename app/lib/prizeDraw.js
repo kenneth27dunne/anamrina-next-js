@@ -1,0 +1,103 @@
+// Prize draw settings for /win, read from the "Draw settings" tab of the Google
+// Sheet (see scripts/google-sheet-webhook.gs). Staff change the draw name, prize
+// and closing date there; the site picks the change up within a few minutes.
+//
+// If the settings can't be read, the last good copy is used. With no copy at all,
+// /win behaves like the normal register page, so sign-ups are never blocked.
+
+const CACHE_MS = 3 * 60 * 1000;
+const TIMEOUT_MS = 8000;
+const TIME_ZONE = "Europe/Dublin";
+
+let cached = null; // { settings, at }
+
+/** Accepts "2027-01-31" or "31/01/2027". Returns "yyyy-mm-dd" or "". */
+function normaliseDate(value) {
+  const text = String(value || "").trim();
+  let m = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (m) return `${m[1]}-${m[2]}-${m[3]}`;
+  m = text.match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/);
+  if (m) return `${m[3]}-${m[2].padStart(2, "0")}-${m[1].padStart(2, "0")}`;
+  return "";
+}
+
+/** Today's date in Ireland as "yyyy-mm-dd". */
+function todayInIreland(now = new Date()) {
+  return new Intl.DateTimeFormat("en-CA", { timeZone: TIME_ZONE }).format(now);
+}
+
+/** "31 January 2027" */
+export function formatClosingDate(isoDate) {
+  const [y, m, d] = isoDate.split("-").map(Number);
+  return new Intl.DateTimeFormat("en-IE", { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" }).format(
+    new Date(Date.UTC(y, m - 1, d))
+  );
+}
+
+async function fetchSettings() {
+  const url = process.env.SHEET_WEBHOOK_URL;
+  if (!url) throw new Error("SHEET_WEBHOOK_URL is not set.");
+  const label = process.env.FORM_ENV_LABEL?.trim();
+  const query = `draw=${encodeURIComponent(label || "1")}`;
+
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  try {
+    const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}${query}`, {
+      redirect: "follow",
+      signal: controller.signal,
+      cache: "no-store",
+    });
+    const body = await res.json();
+    if (!body?.ok || !body.draw) throw new Error(body?.error || `Draw settings responded ${res.status}`);
+    return {
+      name: String(body.draw.name || "").trim().slice(0, 80),
+      prize: String(body.draw.prize || "").trim().slice(0, 120),
+      closesOn: normaliseDate(body.draw.closesOn),
+    };
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
+async function getSettings() {
+  if (cached && Date.now() - cached.at < CACHE_MS) return cached.settings;
+  try {
+    const settings = await fetchSettings();
+    cached = { settings, at: Date.now() };
+    return settings;
+  } catch (err) {
+    console.error("[prize-draw] could not read draw settings:", err?.message || err);
+    if (cached) {
+      // Keep using the last good copy, and try again in a minute.
+      cached.at = Date.now() - CACHE_MS + 60 * 1000;
+      return cached.settings;
+    }
+    return null;
+  }
+}
+
+/**
+ * The "Prize draw" value saved for a visitor who ticked the entry box.
+ * The site checks the draw itself instead of trusting the name the browser sent.
+ */
+export async function drawEntryValue(clientDrawName, now = new Date()) {
+  const claimed = String(clientDrawName || "").trim().slice(0, 80) || "unknown draw";
+  const settings = await getSettings();
+  if (!settings) return `${claimed} (could not check the draw was open)`;
+  const open = await getOpenDraw(now);
+  if (!open) return `Not entered: draw closed (${claimed})`;
+  return open.name;
+}
+
+/**
+ * The draw that is open right now, or null.
+ * Returns { name, prize, closesOn: "yyyy-mm-dd", closesLabel: "31 January 2027" }.
+ * A draw with no closing date is treated as closed, so it can't run forever by mistake.
+ */
+export async function getOpenDraw(now = new Date()) {
+  const settings = await getSettings();
+  if (!settings?.name || !settings.closesOn) return null;
+  if (todayInIreland(now) > settings.closesOn) return null;
+  return { ...settings, closesLabel: formatClosingDate(settings.closesOn) };
+}

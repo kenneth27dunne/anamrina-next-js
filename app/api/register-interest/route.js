@@ -1,4 +1,19 @@
 import { handleFormSubmission } from "../../lib/formSubmission";
+import { drawEntryValue } from "../../lib/prizeDraw";
+
+// Which page the sign-up came from: /register (the original QR code and site links)
+// or /win (the prize draw QR code).
+const SOURCES = { "/register": "Register page", "/win": "Prize draw page (/win)" };
+
+async function extraColumns(raw) {
+  const columns = { Source: SOURCES[raw?.source] || "Register page" };
+  if (raw?.drawEntry !== true) return { columns };
+
+  const entry = await drawEntryValue(raw.drawName);
+  columns["Prize draw"] = entry;
+  const entered = !entry.startsWith("Not entered");
+  return { columns, subjectTag: entered ? "[Prize draw entry] " : "" };
+}
 
 // Order here is the column order in the Sheet and the line order in the email.
 const FIELDS = [
@@ -20,5 +35,6 @@ export async function POST(req) {
     subject: (d) => `New registration of interest: ${d.firstName} ${d.lastName} (${d.businessName})`,
     replyName: (d) => `${d.firstName} ${d.lastName}`,
     allowEventMode: true,
+    extraColumns,
   });
 }

@@ -126,10 +126,53 @@ What changes on that iPad:
 The hidden trap field and the link checks still apply. If the key ever leaks, change
 `EVENT_KIOSK_KEY` and reopen the link on the iPad with the new key.
 
+## Prize draw (/win)
+
+The prize draw QR code points to `https://www.anamrinarecruitment.com/win`. That page is the
+register form with a draw banner and a tick box: *"Enter me into the prize draw for … I've read
+and accept the draw terms."* The terms are at `/win/terms`.
+
+**Running a draw:** edit the **Draw settings** tab in the Sheet (the test site uses
+**TEST - Draw settings**). The tab is created automatically the first time `/win` is opened.
+
+| Setting | Example | Notes |
+| --- | --- | --- |
+| Draw name | `Roadshow prize draw` | Saved with each entry. Clear it to stop the draw. |
+| Prize | `a €250 voucher` | Finishes "for a chance to win …" on the page and in the terms. |
+| Closes on | `31/01/2027` | The last day to enter. Entries close at midnight Irish time. |
+
+The site picks up changes within about 3 minutes, with no redeploy. For a new seasonal draw,
+change the three values. The printed QR code stays the same.
+
+When no draw is open (the name is blank, the closing date has passed, or the Sheet can't be
+read and the site has no earlier copy), `/win` shows the normal register form. Sign-ups are
+never blocked.
+
+**What each entry records:**
+- A **Prize draw** column in the Register Interest tab, with the draw name. If someone ticked
+  the box after the draw closed, it says `Not entered: draw closed (…)`. The site checks the
+  draw itself and doesn't trust what the browser sends.
+- A **Source** column on every row: `Register page` (the original QR code and site links) or
+  `Prize draw page (/win)`.
+- The email subject starts with `[Prize draw entry]`, and the email lists the draw.
+
+**Picking a winner:** filter the **Prize draw** column on the draw name. Each person gets one
+entry, so ignore repeat entries from the same email address (Data → Data cleanup → Remove
+duplicates on a copy of the rows). Then pick a random row, for example with
+`=INDEX(range, RANDBETWEEN(1, ROWS(range)))`.
+
+**At events:** open `/win?kiosk=<EVENT_KIOSK_KEY>&event=<Event name>` on the iPad to use event
+mode on the draw page.
+
+**The QR code itself** uses error correction level H, so the logo in the middle doesn't stop
+it scanning. Print it at least 2.5 cm wide; about 4–5 cm suits an A5 flyer. Always use
+`www.` in links: `anamrinarecruitment.com/win` without `www` doesn't work, because the domain
+only forwards its home page.
+
 ## Under construction
 
 With `UNDER_CONSTRUCTION=true`, every page redirects to `/under-construction`, except
-`/register`, `/privacy-policy` and `/cookies-policy`.
+`/register`, `/win` (and its terms), `/privacy-policy` and `/cookies-policy`.
 
 ## Recreating the Sheet from scratch
 
@@ -144,6 +187,7 @@ With `UNDER_CONSTRUCTION=true`, every page redirects to `/under-construction`, e
 5. Put the URL and the `SECRET` (Project Settings → Script properties) into the settings above.
 
 **If you change the script later,** use **Deploy → Manage deployments → Edit → Version: New version**.
+The script also serves the prize draw settings (`?draw=1`, or `?draw=TEST` for the test site).
 That keeps the same URL. A *new* deployment would get a new URL.
 
 Gmail allows about 100 alert emails a day from a personal Google account. Each recipient

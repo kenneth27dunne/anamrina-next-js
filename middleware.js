@@ -9,8 +9,11 @@ export function middleware(request) {
       return NextResponse.next();
     }
     
-    // Still reachable while the site is under construction. The register form links to the privacy policy.
+    // Still reachable while the site is under construction: the register form, the
+    // prize draw page (/win) and its terms, and the policies they link to.
     if (pathname.startsWith('/register') ||
+        pathname === '/win' ||
+        pathname.startsWith('/win/') ||
         pathname.startsWith('/privacy-policy') ||
         pathname.startsWith('/cookies-policy')) {
       return NextResponse.next();

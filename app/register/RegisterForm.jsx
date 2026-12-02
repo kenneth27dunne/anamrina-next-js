@@ -44,9 +44,14 @@ function validate(data) {
   return errors;
 }
 
-export default function RegisterForm() {
+/**
+ * draw: the open prize draw on /win ({ name, prize, closesLabel }), or null on /register.
+ */
+export default function RegisterForm({ draw = null }) {
   const formLoadedAt = useRef(Date.now());
   const [formData, setFormData] = useState(EMPTY);
+  const [drawEntry, setDrawEntry] = useState(false);
+  const [enteredDraw, setEnteredDraw] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
   const [submitError, setSubmitError] = useState('');
@@ -56,6 +61,8 @@ export default function RegisterForm() {
   const startNextPerson = () => {
     setSubmitted(false);
     setFormData(EMPTY);
+    setDrawEntry(false);
+    setEnteredDraw(false);
     setErrors({});
     setSubmitError('');
     formLoadedAt.current = Date.now();
@@ -72,11 +79,11 @@ export default function RegisterForm() {
   // so the next visitor doesn't see someone else's details.
   useEffect(() => {
     if (!event || submitted) return undefined;
-    const hasInput = Object.values(formData).some((value) => value);
+    const hasInput = drawEntry || Object.values(formData).some((value) => value);
     if (!hasInput) return undefined;
     const timer = setTimeout(startNextPerson, 3 * 60 * 1000);
     return () => clearTimeout(timer);
-  }, [event, submitted, formData]);
+  }, [event, submitted, formData, drawEntry]);
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -93,14 +100,19 @@ export default function RegisterForm() {
     if (Object.keys(found).length > 0) return;
 
     setLoading(true);
+    const entering = Boolean(draw && drawEntry);
     const payload = {
       ...buildContactSubmitPayload(formData, formLoadedAt.current, form),
+      source: window.location.pathname,
+      ...(entering ? { drawEntry: true, drawName: draw.name } : {}),
       ...(event ? { kioskKey: event.key, eventName: event.name } : {}),
     };
     const succeed = () => {
-      trackContactForm(event ? 'register_interest_event' : 'register_interest');
+      trackContactForm(entering ? 'prize_draw_entry' : event ? 'register_interest_event' : 'register_interest');
+      setEnteredDraw(entering);
       setSubmitted(true);
       setFormData(EMPTY);
+      setDrawEntry(false);
     };
 
     try {
@@ -138,6 +150,11 @@ export default function RegisterForm() {
         </svg>
         <h2 className="text-3xl font-bold mb-4">Thank You!</h2>
         <p className="text-lg text-gray-600 mb-2">Your interest has been registered successfully.</p>
+        {enteredDraw && draw && (
+          <p className="text-lg text-gray-600 mb-2">
+            You&apos;re in the draw for {draw.prize}. Good luck!
+          </p>
+        )}
         <p className="text-sm text-gray-500">We&apos;ll be in touch with you soon.</p>
         {event && (
           <button type="button" className="btn-primary" onClick={startNextPerson} style={{ marginTop: '24px', padding: '12px 28px' }}>
@@ -189,6 +206,38 @@ export default function RegisterForm() {
 
       <ContactFormHoneypot value={formData.companyWebsite} onChange={handleChange} />
       {!event && <TurnstileWidget />}
+
+      {draw && (
+        <label
+          htmlFor="register-drawEntry"
+          style={{
+            display: 'flex',
+            gap: '12px',
+            alignItems: 'flex-start',
+            padding: '14px 16px',
+            margin: '6px 0 14px',
+            border: '1px solid #CBD5E0',
+            borderRadius: '8px',
+            background: drawEntry ? '#EBF4FF' : '#fff',
+            cursor: 'pointer',
+          }}
+        >
+          <input
+            id="register-drawEntry"
+            type="checkbox"
+            checked={drawEntry}
+            onChange={(e) => setDrawEntry(e.target.checked)}
+            style={{ width: '20px', height: '20px', marginTop: '2px', flexShrink: 0 }}
+          />
+          <span style={{ fontSize: '0.9rem', color: '#2D3748' }}>
+            Enter me into the prize draw for {draw.prize}. I&apos;ve read and accept the{' '}
+            <Link href="/win/terms" target="_blank" style={{ textDecoration: 'underline' }}>
+              draw terms
+            </Link>
+            . Closes {draw.closesLabel}.
+          </span>
+        </label>
+      )}
 
       <p style={{ fontSize: '0.75rem', color: '#718096', margin: '4px 0 18px' }}>
         We use these details only to contact you about your enquiry. See our{' '}

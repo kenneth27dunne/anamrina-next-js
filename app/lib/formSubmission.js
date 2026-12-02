@@ -117,7 +117,8 @@ const fail = (status, error) => Response.json({ success: false, error }, { statu
  * still sees success, so a real lead caught by mistake is never lost.
  *
  * config: { form, tag, title, fields, shortFieldKeys, longFieldKey, subject(data), replyName(data),
- *           allowEventMode }
+ *           allowEventMode, extraColumns(raw) }
+ * extraColumns returns { columns: { label: value }, subjectTag: "[Tag] " } (both optional).
  */
 export async function handleFormSubmission(req, config) {
   const { form, tag, fields } = config;
@@ -178,7 +179,9 @@ export async function handleFormSubmission(req, config) {
     return ok();
   }
 
-  const row = tagRow(toRow(data, fields));
+  // Extra columns worked out by the form itself (e.g. prize draw entry, source page).
+  const extra = config.extraColumns ? await config.extraColumns(raw) : {};
+  const row = tagRow({ ...toRow(data, fields), ...extra.columns });
 
   if (isDuplicate(form, data.email, row)) {
     console.info(`[${tag}] duplicate within 10 minutes, not saved again`);
@@ -199,7 +202,7 @@ export async function handleFormSubmission(req, config) {
   try {
     const info = await sendNotification({
       title: config.title,
-      subject: `${config.subject(data)}${eventName ? ` - at ${eventName}` : ""}`,
+      subject: `${extra.subjectTag || ""}${config.subject(data)}${eventName ? ` - at ${eventName}` : ""}`,
       row,
       replyTo: { name: config.replyName(data), address: data.email },
       sheetSaved,
