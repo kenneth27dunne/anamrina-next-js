@@ -1,5 +1,5 @@
 import React from 'react';
-import TallyForm from './TallyForm';
+import RegisterForm from './RegisterForm';
 import Hero from '../components/strapiComponents/Hero';
 
 export const metadata = {
@@ -16,9 +16,7 @@ export const metadata = {
   },
 };
 
-export default function RegisterPage({ searchParams }) {
-  const showSuccess = searchParams?.success === 'true';
-
+export default function RegisterPage() {
   return (
 <>
         <header>
@@ -31,7 +29,7 @@ export default function RegisterPage({ searchParams }) {
       <main>
       <section>
           <div className="inner-wrapper !py-8">
-            <TallyForm showSuccess={showSuccess} />
+            <RegisterForm />
           </div>
         </section>
       </main>

@@ -9,7 +9,7 @@ import { readFile } from "fs/promises";
 import path from "path";
 
 export async function generateStaticParams() {
-  if (process.env.DATA_SOURCE !== "local") return [];
+  if (process.env.DATA_SOURCE === "strapi") return [];
   try {
     const filePath = path.join(process.cwd(), "data", "job-listings.json");
     const content = await readFile(filePath, "utf-8");

@@ -11,7 +11,8 @@ import {
   getJobListingFromStrapi,
 } from './strapiFetcher';
 
-const useLocal = process.env.DATA_SOURCE === 'local';
+// Content comes from the JSON files in /data unless DATA_SOURCE=strapi is set explicitly.
+const useLocal = process.env.DATA_SOURCE !== 'strapi';
 console.log(`[Data source] Using ${useLocal ? 'local JSON' : 'Strapi API'}`);
 
 export async function getStrapiData(path, options = { cache: 'no-store' }) {

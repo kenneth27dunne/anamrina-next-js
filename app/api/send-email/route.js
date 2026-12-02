@@ -1,4 +1,5 @@
-import nodemailer from "nodemailer";
+import { escapeHtml, getMailConfig, smtpErrorMessage, subjectPrefix, verifySmtp } from "../../lib/mailer";
+import { appendToSheet } from "../../lib/sheetBackup";
 import {
   checkContactRateLimit,
   getClientIp,
@@ -14,50 +15,6 @@ function prettifyFieldName(str) {
     .replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
-function getMailConfig() {
-  const host = process.env.EMAIL_HOST;
-  const user = process.env.EMAIL_USER;
-  const pass = process.env.EMAIL_PASS;
-  const to = process.env.EMAIL_TO || user;
-  const port = Number(process.env.EMAIL_PORT) || 587;
-
-  if (!host || !user || !pass) {
-    return { error: "Email is not configured on the server." };
-  }
-
-  if (!to) {
-    return { error: "Email recipient (EMAIL_TO) is not configured." };
-  }
-
-  const secure = process.env.EMAIL_TLS === "true" || port === 465;
-
-  return {
-    transporter: nodemailer.createTransport({
-      host,
-      port,
-      secure,
-      auth: { user, pass },
-      ...(port === 587 && !secure ? { requireTLS: true } : {}),
-    }),
-    user,
-    to,
-  };
-}
-
-function smtpErrorMessage(error) {
-  if (error?.code === "EAUTH") {
-    return "Email server rejected the login. Check SMTP credentials.";
-  }
-  if (error?.code === "ESOCKET" || error?.code === "ECONNECTION") {
-    return "Could not connect to the email server. Check host, port, and TLS settings.";
-  }
-  return "Email could not be sent. Please try again later.";
-}
-
-async function verifySmtp(transporter) {
-  if (process.env.EMAIL_SMTP_VERIFY === "false") return;
-  await transporter.verify();
-}
 
 export async function GET() {
   const mail = getMailConfig();
@@ -77,14 +34,51 @@ export async function GET() {
   }
 }
 
+async function sendContactEmail(data, { sheetSaved }) {
+  const mail = getMailConfig();
+  if (mail.error) throw new Error(mail.error);
+
+  const warning = sheetSaved
+    ? ""
+    : "WARNING: this message could NOT be saved to the Google Sheet. This email is the only copy.";
+
+  let emailBody = warning ? `${warning}\n\n` : "";
+  let emailBodyHtml = warning ? `<p style="color:#b91c1c"><strong>${escapeHtml(warning)}</strong></p>` : "";
+  emailBody += "New Contact Form Submission\n\n";
+  emailBodyHtml += "<h2>New Contact Form Submission</h2>";
+
+  for (const [key, value] of Object.entries(data)) {
+    if (key === "message") continue;
+    if (value) {
+      const displayValue = Array.isArray(value) ? value.join(", ") : value;
+      emailBody += `${prettifyFieldName(key)}: ${displayValue}\n`;
+      emailBodyHtml += `<p><strong>${escapeHtml(prettifyFieldName(key))}:</strong> ${escapeHtml(displayValue)}</p>`;
+    }
+  }
+
+  emailBody += `Message:\n${data.message}\n`;
+  emailBodyHtml += `<p><strong>Message:</strong><br/>${escapeHtml(data.message).replace(/\n/g, "<br/>")}</p>`;
+
+  const info = await mail.transporter.sendMail({
+    from: `"Anamrina Website" <${mail.user}>`,
+    replyTo: { name: data.name, address: data.email },
+    to: mail.to,
+    subject: `${subjectPrefix()}${sheetSaved ? "" : "[NOT SAVED TO SHEET] "}New Contact Form Submission from ${data.name}`,
+    text: emailBody,
+    html: emailBodyHtml,
+  });
+
+  if (info.rejected?.length) {
+    console.error("[send-email] some recipients were refused:", info.rejected);
+  }
+  if (!info.accepted?.length) {
+    throw new Error("Email server did not accept the message for any recipient.");
+  }
+  return info;
+}
+
 export async function POST(req) {
   try {
-    const mail = getMailConfig();
-    if (mail.error) {
-      console.error("[send-email] config:", mail.error);
-      return Response.json({ success: false, error: mail.error }, { status: 503 });
-    }
-
     const raw = await req.json();
     const ip = getClientIp(req);
 
@@ -114,59 +108,50 @@ export async function POST(req) {
       );
     }
 
-    await verifySmtp(mail.transporter);
-
-    let emailBody = "New Contact Form Submission\n\n";
-    let emailBodyHtml = "<h2>New Contact Form Submission</h2>";
-
-    for (const [key, value] of Object.entries(data)) {
-      if (key === "message") continue;
-      if (value) {
-        const displayValue = Array.isArray(value) ? value.join(", ") : value;
-        emailBody += `${prettifyFieldName(key)}: ${displayValue}\n`;
-        emailBodyHtml += `<p><strong>${prettifyFieldName(key)}:</strong> ${displayValue}</p>`;
-      }
+    // 1. Save to the Sheet first: it is the record that must not be lost.
+    let sheetSaved = false;
+    try {
+      await appendToSheet("Contact", {
+        Name: data.name,
+        Email: data.email,
+        Company: data.company || "",
+        "Enquiry Type": data.role || "",
+        Experience: data.experience || "",
+        Message: data.message,
+      });
+      sheetSaved = true;
+    } catch (err) {
+      console.error("[send-email] SHEET FAILED:", err?.message || err);
     }
 
-    emailBody += `Message:\n${data.message}\n`;
-    emailBodyHtml += `<p><strong>Message:</strong><br/>${String(data.message).replace(/\n/g, "<br/>")}</p>`;
+    // 2. Then the notification email (flagged in the subject if the Sheet failed).
+    let emailSent = false;
+    let emailError;
+    try {
+      const info = await sendContactEmail(data, { sheetSaved });
+      emailSent = true;
+      console.info("[send-email] sent", { messageId: info.messageId, accepted: info.accepted });
+    } catch (err) {
+      emailError = err;
+      console.error("[send-email] EMAIL FAILED:", err?.code || err?.message || err);
+    }
 
-    const info = await mail.transporter.sendMail({
-      from: `"Anamrina Website" <${mail.user}>`,
-      replyTo: `"${data.name}" <${data.email}>`,
-      to: mail.to,
-      subject: `New Contact Form Submission from ${data.name}`,
-      text: emailBody,
-      html: emailBodyHtml,
-    });
-
-    if (info.rejected?.length > 0) {
-      console.error("[send-email] rejected recipients:", info.rejected);
+    if (!sheetSaved && !emailSent) {
+      console.error("[send-email] LOST SUBMISSION: both Sheet and email failed", { email: data.email });
       return Response.json(
-        { success: false, error: "Email server refused the recipient address." },
+        {
+          success: false,
+          error: `${smtpErrorMessage(emailError)} You can also email us at info@anamrinarecruitment.com.`,
+        },
         { status: 502 }
       );
     }
 
-    if (!info.accepted?.length) {
-      console.error("[send-email] no accepted recipients", { to: mail.to, info });
-      return Response.json(
-        { success: false, error: "Email server did not accept the message." },
-        { status: 502 }
-      );
-    }
-
-    console.info("[send-email] sent", {
-      messageId: info.messageId,
-      to: mail.to,
-      accepted: info.accepted,
-    });
-
-    return Response.json({ success: true, messageId: info.messageId });
+    return Response.json({ success: true });
   } catch (error) {
     console.error("[send-email] failed:", error?.code || error?.message || error);
     return Response.json(
-      { success: false, error: smtpErrorMessage(error) },
+      { success: false, error: "Something went wrong. Please try again later." },
       { status: 500 }
     );
   }

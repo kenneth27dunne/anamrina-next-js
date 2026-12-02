@@ -9,7 +9,10 @@ export function middleware(request) {
       return NextResponse.next();
     }
     
-    if (pathname.startsWith('/register')) {
+    // Still reachable while the site is under construction. The register form links to the privacy policy.
+    if (pathname.startsWith('/register') ||
+        pathname.startsWith('/privacy-policy') ||
+        pathname.startsWith('/cookies-policy')) {
       return NextResponse.next();
     }
     
