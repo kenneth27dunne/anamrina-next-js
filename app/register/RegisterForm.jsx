@@ -287,7 +287,7 @@ export default function RegisterForm({ draw = null }) {
             <Link href="/win/terms" target="_blank" style={{ textDecoration: 'underline' }}>
               draw terms
             </Link>
-            . Closes {draw.closesLabel}.
+            .
           </span>
         </label>
       )}
@@ -308,7 +308,11 @@ export default function RegisterForm({ draw = null }) {
 
       <div style={{ display: 'flex', alignItems: 'center', gap: '20px', marginTop: isLast ? 0 : '8px' }}>
         <button type="submit" className="btn-primary" disabled={loading} style={{ justifyContent: 'center', padding: '15px 32px' }}>
-          {loading ? 'Submitting...' : (
+          {loading ? (
+            <>
+              <span className="register-spinner" aria-hidden="true" /> Sending…
+            </>
+          ) : (
             <>
               {isLast ? 'Submit' : 'Next'} <Arr />
             </>

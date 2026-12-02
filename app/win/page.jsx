@@ -28,7 +28,7 @@ export default async function WinPage() {
           title={draw ? 'Register to **Win**' : 'Register Your **Interest**'}
           description={
             draw
-              ? `Register your interest with Anamrina Recruitment for a chance to win. Entries close ${draw.closesLabel}.`
+              ? 'Register your interest with Anamrina Recruitment for a chance to win.'
               : 'Register your interest with Anamrina Recruitment to connect with top professionals and opportunities worldwide.'
           }
           CTA={null}

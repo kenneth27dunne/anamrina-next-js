@@ -1,3 +1,4 @@
+import { after } from "next/server";
 import { escapeHtml, getMailConfig, subjectPrefix } from "./mailer";
 import { appendToSheet } from "./sheetBackup";
 import { getClientIp } from "./contactFormGuards";
@@ -115,7 +116,7 @@ const fail = (status, error) => Response.json({ success: false, error }, { statu
 
 /**
  * Handles one form submission:
- *   limits -> validation -> spam checks -> save to Sheet -> email.
+ *   limits -> validation -> spam checks -> save to Sheet and email (together).
  * Suspected spam is saved quietly to the "Spam" tab (no alerts) and the visitor
  * still sees success, so a real lead caught by mistake is never lost.
  *
@@ -166,7 +167,7 @@ export async function handleFormSubmission(req, config) {
     botSignalReason(raw, { allowLongOpen: Boolean(eventName) }) ||
     (eventName ? null : await turnstileReason(raw?.turnstileToken, ip));
   if (botReason) {
-    await saveSpam(form, spamBase, botReason, tag);
+    after(() => saveSpam(form, spamBase, botReason, tag));
     return ok();
   }
 
@@ -178,7 +179,7 @@ export async function handleFormSubmission(req, config) {
     config.longFieldKey ? data[config.longFieldKey] : ""
   );
   if (contentReason) {
-    await saveSpam(form, spamBase, contentReason, tag);
+    after(() => saveSpam(form, spamBase, contentReason, tag));
     return ok();
   }
 
@@ -191,19 +192,10 @@ export async function handleFormSubmission(req, config) {
     return ok();
   }
 
-  // 1. Save to the Sheet first: it is the record that must not be lost.
-  let sheetSaved = false;
-  try {
-    await appendToSheet(form, row);
-    sheetSaved = true;
-  } catch (err) {
-    console.error(`[${tag}] SHEET FAILED:`, err?.message || err);
-  }
-
-  // 2. Then the notification email (flagged in the subject if the Sheet failed).
-  let emailSent = false;
-  try {
-    const info = await sendNotification({
+  // Save to the Sheet (the record) and send the email at the same time. Each takes
+  // a few seconds, so waiting for one after the other made the form feel slow.
+  const email = (sheetSaved) =>
+    sendNotification({
       title: config.title,
       subject: `${extra.subjectTag || ""}${config.subject(data)}${eventName ? ` - at ${eventName}` : ""}`,
       row,
@@ -211,20 +203,62 @@ export async function handleFormSubmission(req, config) {
       sheetSaved,
       site,
     });
-    emailSent = true;
-    console.info(`[${tag}] email sent`, { messageId: info.messageId });
-  } catch (err) {
-    console.error(`[${tag}] EMAIL FAILED:`, err?.code || err?.message || err);
-  }
 
-  if (!sheetSaved && !emailSent) {
+  const sheetTask = appendToSheet(form, row).then(
+    () => true,
+    (err) => {
+      console.error(`[${tag}] SHEET FAILED:`, err?.message || err);
+      return false;
+    }
+  );
+  const emailTask = email(true).then(
+    (info) => {
+      console.info(`[${tag}] email sent`, { messageId: info.messageId });
+      return true;
+    },
+    (err) => {
+      console.error(`[${tag}] EMAIL FAILED:`, err?.code || err?.message || err);
+      return false;
+    }
+  );
+
+  // The visitor gets an answer as soon as either copy is safe; the other one
+  // finishes after the response.
+  const saved = await firstSuccess([sheetTask, emailTask]);
+
+  after(async () => {
+    const [sheetSaved, emailSent] = await Promise.all([sheetTask, emailTask]);
+    if (!sheetSaved && emailSent) {
+      // The first email didn't know the Sheet would fail: send a flagged copy so
+      // nobody relies on the Sheet having this one.
+      try {
+        await email(false);
+      } catch (err) {
+        console.error(`[${tag}] flagged email failed too:`, err?.code || err?.message || err);
+      }
+    }
+    if (sheetSaved || emailSent) console.info(`[${tag}] saved`, { sheetSaved, emailSent, site });
+  });
+
+  if (!saved) {
     console.error(`[${tag}] LOST SUBMISSION: both Sheet and email failed`, { email: data.email });
     return fail(
       502,
       `Sorry, we couldn't save your details just now. Please try again, or email us at ${FALLBACK_CONTACT}.`
     );
   }
-
-  console.info(`[${tag}] saved`, { sheetSaved, emailSent, site });
   return ok();
+}
+
+/** Resolves true as soon as any task resolves true, or false once all resolve false. */
+function firstSuccess(tasks) {
+  return new Promise((resolve) => {
+    let left = tasks.length;
+    for (const task of tasks) {
+      task.then((succeeded) => {
+        if (succeeded) resolve(true);
+        else if (--left === 0) resolve(false);
+      });
+    }
+  });
 }

@@ -8,6 +8,7 @@
 // /win behaves like the normal register page, so sign-ups are never blocked.
 
 const CACHE_MS = 3 * 60 * 1000;
+const STALE_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 8000;
 const TIME_ZONE = "Europe/Dublin";
 
@@ -62,21 +63,39 @@ async function fetchSettings() {
   }
 }
 
+let refreshing = null; // the fetch in progress, so visitors share one
+
+function refresh() {
+  refreshing ??= fetchSettings()
+    .then((settings) => {
+      cached = { settings, at: Date.now() };
+      return settings;
+    })
+    .catch((err) => {
+      console.error("[prize-draw] could not read draw settings:", err?.message || err);
+      if (cached) {
+        // Keep using the last good copy, and try again in a minute.
+        cached.at = Date.now() - CACHE_MS + 60 * 1000;
+        return cached.settings;
+      }
+      return null;
+    })
+    .finally(() => {
+      refreshing = null;
+    });
+  return refreshing;
+}
+
 async function getSettings() {
-  if (cached && Date.now() - cached.at < CACHE_MS) return cached.settings;
-  try {
-    const settings = await fetchSettings();
-    cached = { settings, at: Date.now() };
-    return settings;
-  } catch (err) {
-    console.error("[prize-draw] could not read draw settings:", err?.message || err);
-    if (cached) {
-      // Keep using the last good copy, and try again in a minute.
-      cached.at = Date.now() - CACHE_MS + 60 * 1000;
-      return cached.settings;
-    }
-    return null;
+  const age = cached ? Date.now() - cached.at : Infinity;
+  if (age < CACHE_MS) return cached.settings;
+  // A copy from the last hour is used straight away while a fresh one is fetched,
+  // so a sign-up never waits on Google. Draws run by the day, so that's close enough.
+  if (age < STALE_MS) {
+    refresh();
+    return cached.settings;
   }
+  return refresh();
 }
 
 /**
