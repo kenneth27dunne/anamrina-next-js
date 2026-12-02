@@ -62,7 +62,7 @@ function Hero({ pill, title, description, isHomepage, CTA, isMini = false }) {
       <div className="hero-content container text-center flex justify-center flex-col">
             {
                 pill &&
-                <div className="bg-[#0130b5]/20 rounded-[50px] w-fit m-auto py-1 px-3 border border-[#0130b5]">
+                <div className="bg-[#E6F7FB] rounded-[50px] w-fit m-auto py-1 px-3 border border-[#00B4D8]">
                     <h4 className="font-gilroy text-lg md:text-2xl font-medium capitalize">{pill}</h4>
                 </div> 
             }

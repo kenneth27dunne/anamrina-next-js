@@ -87,5 +87,7 @@ h2 b {
 }
 
 .hero-title b, .hero-title strong {
-  @apply !font-semibold
+  @apply !font-semibold;
+  /* The cyan accent from the new design (C.cyan in components/reference/constants.js). */
+  color: #00B4D8 !important;
 }

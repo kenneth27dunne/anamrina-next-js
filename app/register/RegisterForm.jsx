@@ -30,6 +30,9 @@ const FIELDS = [
 
 const errorText = { color: '#E53E3E', fontSize: '0.75rem', marginTop: '4px' };
 
+// How long the confirmation shows before the form resets for the next person.
+const CONFIRMATION_MS = 5000;
+
 function validate(data) {
   const errors = {};
   for (const field of FIELDS) {
@@ -66,14 +69,16 @@ export default function RegisterForm({ draw = null }) {
     setErrors({});
     setSubmitError('');
     formLoadedAt.current = Date.now();
+    window.scrollTo({ top: 0 });
   };
 
-  // Event mode: after "Thank you", clear the form for the next visitor.
+  // After a sign-up, show the confirmation for a few seconds, then a fresh form
+  // for the next person (at the stand or on the same phone).
   useEffect(() => {
-    if (!event || !submitted) return undefined;
-    const timer = setTimeout(startNextPerson, 6000);
+    if (!submitted) return undefined;
+    const timer = setTimeout(startNextPerson, CONFIRMATION_MS);
     return () => clearTimeout(timer);
-  }, [event, submitted]);
+  }, [submitted]);
 
   // Event mode: clear a half-filled form after 3 minutes without typing,
   // so the next visitor doesn't see someone else's details.
@@ -144,23 +149,11 @@ export default function RegisterForm({ draw = null }) {
 
   if (submitted) {
     return (
-      <div role="status" className="flex flex-col items-center justify-center min-h-[300px] text-center">
-        <svg className="w-16 h-16 mb-4 text-green-500" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">
-          <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
-        </svg>
-        <h2 className="text-3xl font-bold mb-4">Thank You!</h2>
-        <p className="text-lg text-gray-600 mb-2">Your interest has been registered successfully.</p>
-        {enteredDraw && draw && (
-          <p className="text-lg text-gray-600 mb-2">You&apos;re in the prize draw. Good luck!</p>
-        )}
-        <p className="text-sm text-gray-500">We&apos;ll be in touch with you soon.</p>
-        {event && (
-          <button type="button" className="btn-primary" onClick={startNextPerson} style={{ marginTop: '24px', padding: '12px 28px' }}>
-            Register another person
-          </button>
-        )}
-        {event && <EventStatus event={event} pending={pending} onExit={exitEventMode} />}
-      </div>
+      <Confirmation
+        enteredDraw={enteredDraw}
+        onDone={startNextPerson}
+        status={event && <EventStatus event={event} pending={pending} onExit={exitEventMode} />}
+      />
     );
   }
 
@@ -194,7 +187,7 @@ export default function RegisterForm({ draw = null }) {
   const wide = FIELDS.filter((f) => f.wide);
 
   return (
-    <form onSubmit={handleSubmit} noValidate style={{ maxWidth: '720px' }}>
+    <form onSubmit={handleSubmit} noValidate style={{ maxWidth: '720px', margin: '0 auto' }}>
       {[0, 2].map((i) => (
         <div key={i} style={{ marginBottom: '14px' }} className="two-col two-col-form">
           {paired.slice(i, i + 2).map(renderField)}
@@ -261,6 +254,46 @@ export default function RegisterForm({ draw = null }) {
 
       {event && <EventStatus event={event} pending={pending} onExit={exitEventMode} />}
     </form>
+  );
+}
+
+// Full-screen confirmation, so it doesn't compete with the page title. A bar
+// counts down to the fresh form; tapping "Done" skips the wait.
+function Confirmation({ enteredDraw, onDone, status }) {
+  return (
+    <div
+      role="status"
+      aria-live="polite"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center text-center px-6"
+      style={{ background: '#FDFEFE' }}
+    >
+      <div
+        className="flex items-center justify-center rounded-full mb-6"
+        style={{ width: '88px', height: '88px', background: '#E6F7FB' }}
+        aria-hidden="true"
+      >
+        <svg width="44" height="44" fill="none" stroke="#00B4D8" strokeWidth={2.5} viewBox="0 0 24 24">
+          <path strokeLinecap="round" strokeLinejoin="round" d="M5 12.5l4.5 4.5L19 7.5" />
+        </svg>
+      </div>
+      <h2 className="font-gilroy font-semibold text-4xl md:text-5xl" style={{ color: '#111C28' }}>
+        {enteredDraw ? "You're in the draw!" : "You're registered!"}
+      </h2>
+      <p className="text-lg md:text-xl mt-4" style={{ color: '#4A5568' }}>
+        {enteredDraw ? "Good luck. We'll be in touch soon." : "Thanks for your interest. We'll be in touch soon."}
+      </p>
+
+      <div className="mt-10 w-48 h-1 rounded-full overflow-hidden" style={{ background: '#E2E8EF' }} aria-hidden="true">
+        <div
+          className="h-full origin-left"
+          style={{ background: '#00B4D8', animation: `register-countdown ${CONFIRMATION_MS}ms linear forwards` }}
+        />
+      </div>
+      <button type="button" onClick={onDone} className="mt-5 text-sm underline" style={{ color: '#718096' }}>
+        Done
+      </button>
+      {status}
+    </div>
   );
 }
 

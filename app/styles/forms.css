@@ -1,3 +1,13 @@
+/* Register form confirmation: the bar empties as the fresh form comes back. */
+@keyframes register-countdown {
+    from { transform: scaleX(1); }
+    to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    [style*="register-countdown"] { animation: none !important; }
+}
+
 .contact-hp-field {
     position: absolute;
     left: -10000px;
