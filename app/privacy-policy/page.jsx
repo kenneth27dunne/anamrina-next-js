@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import PolicyPage, { PolicyList, PolicySection, PolicyTable } from '../components/ui/PolicyPage';
+import { ADDRESS } from '../lib/company';
 
 // Keep this in step with what the site actually does: the forms
 // (app/api/register-interest, app/api/send-email), where submissions go
@@ -28,17 +29,19 @@ export default function PrivacyPolicy() {
     >
       <PolicySection title="1. Who we are">
         <p>
-          This website is run by <strong>Anamrina Recruitment Solutions Pvt Ltd</strong>, trading as Anamrina
-          Recruitment (&quot;we&quot;, &quot;us&quot;). We place experienced accountants and bookkeepers in India
-          with businesses in Ireland, acting as their employer in India. We decide how the personal data described
-          here is used, so we&apos;re its controller under data protection law, including the GDPR.
+          This website is run by <strong>Anamrina Recruitment</strong> (&quot;we&quot;, &quot;us&quot;): our Irish
+          company, registered with the Companies Registration Office under number 804079, whose office is in
+          Dublin, and Anamrina Recruitment Solutions Pvt Ltd in India. We place experienced accountants and
+          bookkeepers in India with businesses in Ireland, acting as their employer of record (EOR) in India. We
+          decide how the personal data described here is used, so we&apos;re its controller under data protection
+          law, including the GDPR.
         </p>
         <p>
-          For anything about your data, email{' '}
+          Our data protection contact is Abhay Mahal, Legal Advisor. For anything about your data, email{' '}
           <a href="mailto:info@anamrinarecruitment.com" className={a}>
             info@anamrinarecruitment.com
           </a>{' '}
-          or write to us at 95 Millennium Business Park, Cappagh Road, Ballycoolin, Dublin 11, D11 YK25, Ireland.
+          or write to us at {ADDRESS}.
         </p>
         <p>
           This policy covers our website, its forms, our prize draws, and emails and calls with us about our

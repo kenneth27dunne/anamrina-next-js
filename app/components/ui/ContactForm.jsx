@@ -3,6 +3,7 @@ import React, { useState, useRef } from "react";
 import ReactMarkdown from "react-markdown";
 import { FaPhone } from "react-icons/fa6";
 import { IoIosMail, IoIosPin } from "react-icons/io";
+import { ADDRESS } from "../../lib/company";
 import { LuAlarmClock } from "react-icons/lu";
 import { trackContactForm } from "../GoogleAnalyticsAdvanced";
 import { submitContactEmail } from "../../lib/submitContactEmail";
@@ -130,7 +131,7 @@ export default function ContactForm({ Title, Description, isApply = false }) {
               </div>
               <h4 className="font-bold mt-2 text-lg">Our Location</h4>
               <p className="text-gray-600 text-sm">
-              95 Millennium Business Park, Cappagh Road, Ballycoolin, Dublin 11, D11 YK25
+              {ADDRESS}
               </p>
             </div>
             {/* Email */}

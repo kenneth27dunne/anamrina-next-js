@@ -40,8 +40,8 @@ export default async function PrizeDrawTerms() {
               <h2 className={h2}>1. The promoter</h2>
               <div className={body}>
                 <p>
-                  The draw is run by Anamrina Recruitment Solutions Pvt Ltd, trading as Anamrina Recruitment
-                  (&quot;we&quot;, &quot;us&quot;). Questions about the draw can
+                  The draw is run by Anamrina Recruitment (&quot;we&quot;, &quot;us&quot;), our Irish company
+                  registered with the Companies Registration Office under number 804079. Questions about the draw can
                   be sent to <a href="mailto:info@anamrinarecruitment.com" className="underline">info@anamrinarecruitment.com</a>.
                 </p>
               </div>
@@ -51,8 +51,10 @@ export default async function PrizeDrawTerms() {
               <h2 className={h2}>2. Who can enter</h2>
               <div className={body}>
                 <p>
-                  The draw is open to anyone aged 18 or over who lives on the island of Ireland. Our employees and
-                  their immediate families can&apos;t enter.
+                  {/* Anamrina confirmed on 3 December 2026: only people at the roadshow event can enter. */}
+                  The draw is only open to people aged 18 or over who attend, in person, the roadshow event where we
+                  run it. Our employees
+                  and their immediate families can&apos;t enter.
                 </p>
               </div>
             </section>
@@ -61,8 +63,8 @@ export default async function PrizeDrawTerms() {
               <h2 className={h2}>3. How to enter</h2>
               <div className={body}>
                 <p>
-                  Fill in the register your interest form on our prize draw page, or at our stand at an event, and tick
-                  the box to enter the draw. Entry is free and no purchase is necessary.
+                  At the event, fill in the register your interest form at our stand or from the QR code on our
+                  stand, and tick the box to enter the draw. Entry is free and no purchase is necessary.
                 </p>
                 <p>Entries must be received by {closes}. Entries received after that time aren&apos;t included.</p>
                 <p>Each person can enter once. If you enter more than once, you&apos;ll still have one entry.</p>
@@ -73,8 +75,7 @@ export default async function PrizeDrawTerms() {
               <h2 className={h2}>4. The prize</h2>
               <div className={body}>
                 <p>
-                  One winner will receive the prize we advertise at the event or in our promotional materials
-                  at the time they enter. There&apos;s no cash alternative and the prize can&apos;t be transferred. If the prize becomes unavailable, we may replace it with one of equal or greater value.
+                  One winner will receive a €500 One4all gift voucher. There&apos;s no cash alternative and the prize can&apos;t be transferred. If the prize becomes unavailable, we may replace it with one of equal or greater value.
                 </p>
               </div>
             </section>
@@ -83,8 +84,8 @@ export default async function PrizeDrawTerms() {
               <h2 className={h2}>5. Choosing and contacting the winner</h2>
               <div className={body}>
                 <p>
-                  The winner will be picked at random from all valid entries within 14 days after the draw closes.
-                  We&apos;ll contact the winner by email or phone using the details they gave us.
+                  Within 14 days after the draw closes, the winner will be drawn at random by hand, in person, from
+                  all valid entries. We&apos;ll contact the winner by email or phone using the details they gave us.
                 </p>
                 <p>
                   If the winner doesn&apos;t reply within 14 days, or isn&apos;t eligible, we&apos;ll pick another

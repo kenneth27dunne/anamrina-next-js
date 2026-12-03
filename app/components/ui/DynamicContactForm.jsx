@@ -5,6 +5,7 @@ import CreatableSelect from "react-select/creatable";
 const Select = CreatableSelect;
 import { FaPhone } from "react-icons/fa6";
 import { IoIosMail, IoIosPin } from "react-icons/io";
+import { ADDRESS, MAPS_URL } from "../../lib/company";
 import { LuAlarmClock } from "react-icons/lu";
 import { Arr, lbl } from "../reference/Primitives";
 import { submitContactEmail } from "../../lib/submitContactEmail";
@@ -512,7 +513,7 @@ export default function DynamicContactForm({ Title, Description, variant }) {
           {/* Contact Info Cards */}
           <div className="grid sm:grid-cols-2 gap-4 sm:max-h-[460px]">
             <a 
-              href="https://maps.google.com/?q=95+Millennium+Business+Park,+Cappagh+Road,+Ballycoolin,+Dublin+11,+D11+YK25"
+              href={MAPS_URL}
               target="_blank"
               rel="noopener noreferrer"
               className="p-4 bg-blue-100 rounded-lg flex justify-around flex-col max-h-[230px] hover:bg-blue-200 transition-colors cursor-pointer"
@@ -522,7 +523,7 @@ export default function DynamicContactForm({ Title, Description, variant }) {
               </div>
               <h4 className="font-bold mt-2 text-lg">Our Location</h4>
               <p className="text-gray-600 text-sm">
-              95 Millennium Business Park, Cappagh Road, Ballycoolin, Dublin 11, D11 YK25
+              {ADDRESS}
               </p>
             </a>
             <a 
