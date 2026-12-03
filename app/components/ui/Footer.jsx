@@ -1,5 +1,6 @@
 import Image from "next/image";
 import Link from "next/link";
+import { CookieSettingsButton } from "./CookieBanner";
 import whiteLogo from "../../assets/Full name gradient white_300x87.png";
 
 const C = {
@@ -68,6 +69,11 @@ export default function Footer() {
         </div>
         <div style={{ borderTop: "1px solid rgba(255,255,255,0.07)", paddingTop: "20px", display: "flex", justifyContent: "space-between", flexWrap: "wrap", gap: "8px", fontFamily: sans, fontSize: "0.68rem", color: "#ffffff" }}>
           <span>© {new Date().getFullYear()} Anamrina Recruitment Solutions Pvt Ltd. All rights reserved.</span>
+          <span style={{ display: "flex", gap: "16px", flexWrap: "wrap" }}>
+            <Link href="/privacy-policy" style={{ color: "#ffffff" }} className="hover:underline">Privacy policy</Link>
+            <Link href="/cookies-policy" style={{ color: "#ffffff" }} className="hover:underline">Cookie policy</Link>
+            <CookieSettingsButton style={{ color: "#ffffff" }} className="hover:underline" />
+          </span>
           <span>Dublin, Ireland · Zirakpur, Punjab, India</span>
         </div>
       </div>

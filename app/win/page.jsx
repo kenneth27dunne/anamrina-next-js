@@ -37,7 +37,7 @@ export default async function WinPage() {
       </header>
       <main>
         <section>
-          <div className="inner-wrapper !py-8">
+          <div className="inner-wrapper !pt-5 !pb-10 sm:!py-8">
             <RegisterForm draw={draw} />
           </div>
         </section>

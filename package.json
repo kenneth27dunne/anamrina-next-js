@@ -10,6 +10,8 @@
     "export-strapi": "node scripts/export-strapi-data.js"
   },
   "dependencies": {
+    "@fontsource/dm-serif-display": "^5.2.8",
+    "@fontsource/plus-jakarta-sans": "^5.2.8",
     "@next/third-parties": "^15.5.4",
     "@remixicon/react": "^4.6.0",
     "@strapi/blocks-react-renderer": "^1.0.2",

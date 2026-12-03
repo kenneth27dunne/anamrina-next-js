@@ -1,3 +1,61 @@
+/* Cookie consent banner (components/ui/CookieBanner.jsx). */
+.cookie-banner {
+    position: fixed;
+    left: 16px;
+    right: 16px;
+    bottom: 16px;
+    z-index: 90;
+    max-width: 440px;
+    padding: 20px 22px;
+    background: #111C28;
+    color: #ffffff;
+    border-radius: 14px;
+    box-shadow: 0 12px 40px rgba(17, 28, 40, 0.35);
+    font-family: "Plus Jakarta Sans", "Segoe UI", system-ui, sans-serif;
+}
+
+.cookie-banner-title {
+    font-weight: 700;
+    font-size: 0.95rem;
+    margin-bottom: 6px;
+}
+
+.cookie-banner-text {
+    font-size: 0.82rem;
+    line-height: 1.6;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.cookie-banner-link {
+    color: #48CAE4;
+    text-decoration: underline;
+}
+
+.cookie-banner-actions {
+    display: flex;
+    gap: 10px;
+    margin-top: 16px;
+}
+
+/* Same look for both, so neither choice is nudged. */
+.cookie-banner-button {
+    flex: 1;
+    padding: 11px 16px;
+    border-radius: 8px;
+    border: 1px solid #00B4D8;
+    background: transparent;
+    color: #ffffff;
+    font-weight: 700;
+    font-size: 0.85rem;
+    cursor: pointer;
+    transition: background 0.2s ease;
+}
+
+.cookie-banner-button:hover,
+.cookie-banner-button:focus-visible {
+    background: rgba(0, 180, 216, 0.18);
+}
+
 /* Register form confirmation: the bar empties as the fresh form comes back. */
 @keyframes register-countdown {
     from { transform: scaleX(1); }

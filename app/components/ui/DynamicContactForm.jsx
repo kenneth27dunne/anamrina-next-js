@@ -11,6 +11,8 @@ import { submitContactEmail } from "../../lib/submitContactEmail";
 import { buildContactSubmitPayload, resetBotCheck } from "../../lib/contactFormClientGuards";
 import ContactFormHoneypot from "./ContactFormHoneypot";
 import TurnstileWidget from "./TurnstileWidget";
+import MarketingOptIn from "./MarketingOptIn";
+import Link from "next/link";
 
 const customSelectStyles = {
   control: (provided, state) => ({
@@ -193,6 +195,7 @@ export default function DynamicContactForm({ Title, Description, variant }) {
     experience: "",
     message: "",
     companyWebsite: "",
+    marketingOptIn: false,
   });
   const [loading, setLoading] = useState(false);
   const [successMessage, setSuccessMessage] = useState("");
@@ -270,6 +273,7 @@ export default function DynamicContactForm({ Title, Description, variant }) {
         experience: "",
         message: "",
         companyWebsite: "",
+        marketingOptIn: false,
       });
       setErrors({});
     } else {
@@ -356,6 +360,18 @@ export default function DynamicContactForm({ Title, Description, variant }) {
           />
           {errors.message && <p style={{ color: "#E53E3E", fontSize: "0.75rem", marginTop: "4px" }}>{errors.message}</p>}
         </div>
+        <MarketingOptIn
+          id="contact-marketingOptIn"
+          checked={formData.marketingOptIn}
+          onChange={(checked) => setFormData((prev) => ({ ...prev, marketingOptIn: checked }))}
+        />
+        <p style={{ fontSize: "0.75rem", color: "#718096", margin: "0 0 18px" }}>
+          We&apos;ll use these details to reply to your enquiry. See our{" "}
+          <Link href="/privacy-policy" style={{ textDecoration: "underline" }}>
+            privacy policy
+          </Link>{" "}
+          for how we look after them.
+        </p>
         <ContactFormHoneypot
           value={formData.companyWebsite}
           onChange={handleChange}

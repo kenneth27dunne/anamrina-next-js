@@ -1,6 +1,15 @@
 import "./styles/global.css";
+// The redesign's fonts, served from our own site rather than Google's, so
+// visitors' browsers don't contact Google before they've agreed to anything.
+import "@fontsource/plus-jakarta-sans/latin-400.css";
+import "@fontsource/plus-jakarta-sans/latin-500.css";
+import "@fontsource/plus-jakarta-sans/latin-600.css";
+import "@fontsource/plus-jakarta-sans/latin-700.css";
+import "@fontsource/plus-jakarta-sans/latin-800.css";
+import "@fontsource/dm-serif-display/latin-400.css";
 import GoogleAnalytics from "./components/GoogleAnalytics";
 import ConditionalLayout from "./components/ConditionalLayout";
+import CookieBanner from "./components/ui/CookieBanner";
 import { Quicksand, Poppins, Montserrat } from 'next/font/google';
 import localFont from 'next/font/local';
 import Script from "next/script";
@@ -196,6 +205,7 @@ export default async function RootLayout({ children }) {
         <ConditionalLayout>
           {children}
         </ConditionalLayout>
+        <CookieBanner />
       </body>
     </html>
   );

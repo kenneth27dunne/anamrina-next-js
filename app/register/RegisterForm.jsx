@@ -9,6 +9,7 @@ import TurnstileWidget from '../components/ui/TurnstileWidget';
 import { buildContactSubmitPayload, resetBotCheck } from '../lib/contactFormClientGuards';
 import { trackContactForm } from '../components/GoogleAnalyticsAdvanced';
 import { CLOUD_SETUP } from '../lib/registerOptions';
+import MarketingOptIn from '../components/ui/MarketingOptIn';
 
 const EMPTY = {
   firstName: '',
@@ -70,6 +71,7 @@ export default function RegisterForm({ draw = null }) {
   const formLoadedAt = useRef(Date.now());
   const [formData, setFormData] = useState(EMPTY);
   const [drawEntry, setDrawEntry] = useState(false);
+  const [marketingOptIn, setMarketingOptIn] = useState(false);
   const [enteredDraw, setEnteredDraw] = useState(false);
   const [errors, setErrors] = useState({});
   const [loading, setLoading] = useState(false);
@@ -100,6 +102,7 @@ export default function RegisterForm({ draw = null }) {
     setSubmitted(false);
     setFormData(EMPTY);
     setDrawEntry(false);
+    setMarketingOptIn(false);
     setEnteredDraw(false);
     setErrors({});
     setSubmitError('');
@@ -119,11 +122,11 @@ export default function RegisterForm({ draw = null }) {
   // so the next visitor doesn't see someone else's details.
   useEffect(() => {
     if (!event || submitted) return undefined;
-    const hasInput = drawEntry || Object.values(formData).some((value) => value);
+    const hasInput = drawEntry || marketingOptIn || Object.values(formData).some((value) => value);
     if (!hasInput) return undefined;
     const timer = setTimeout(startNextPerson, 3 * 60 * 1000);
     return () => clearTimeout(timer);
-  }, [event, submitted, formData, drawEntry]);
+  }, [event, submitted, formData, drawEntry, marketingOptIn]);
 
   const handleChange = (e) => {
     setFormData((prev) => ({ ...prev, [e.target.name]: e.target.value }));
@@ -156,6 +159,7 @@ export default function RegisterForm({ draw = null }) {
     const payload = {
       ...buildContactSubmitPayload(formData, formLoadedAt.current, form),
       source: window.location.pathname,
+      marketingOptIn,
       ...(entering ? { drawEntry: true, drawName: draw.name } : {}),
       ...(event ? { kioskKey: event.key, eventName: event.name } : {}),
     };
@@ -165,6 +169,7 @@ export default function RegisterForm({ draw = null }) {
       setSubmitted(true);
       setFormData(EMPTY);
       setDrawEntry(false);
+      setMarketingOptIn(false);
     };
 
     try {
@@ -293,13 +298,16 @@ export default function RegisterForm({ draw = null }) {
       )}
 
         {isLast && (
-          <p style={{ fontSize: '0.75rem', color: '#718096', margin: '4px 0 18px' }}>
-            We use these details only to contact you about your enquiry. See our{' '}
-            <Link href="/privacy-policy" style={{ textDecoration: 'underline' }}>
-              privacy policy
-            </Link>
-            .
-          </p>
+          <>
+            <MarketingOptIn id="register-marketingOptIn" checked={marketingOptIn} onChange={setMarketingOptIn} />
+            <p style={{ fontSize: '0.75rem', color: '#718096', margin: '4px 0 18px' }}>
+              We&apos;ll use these details to follow up on your enquiry. See our{' '}
+              <Link href="/privacy-policy" style={{ textDecoration: 'underline' }}>
+                privacy policy
+              </Link>{' '}
+              for how we look after them.
+            </p>
+          </>
         )}
       </div>
 

@@ -86,6 +86,14 @@ h2 b {
   @apply !font-semibold !font-gilroy !text-5xl sm:!text-6xl md:!text-7xl !max-w-3xl md:!max-w-5xl !mt-3 !mx-auto !capitalize
 }
 
+/* Compact page headers (register, win, job pages): smaller on phones so the form
+   starts on the first screen. Desktop sizes are unchanged. */
+.hero-title.hero-title-mini,
+.hero-title.hero-title-mini p,
+.hero-title.hero-title-mini strong {
+  @apply !text-4xl sm:!text-6xl md:!text-7xl !mt-0 sm:!mt-3;
+}
+
 .hero-title b, .hero-title strong {
   @apply !font-semibold;
   /* The cyan accent from the new design (C.cyan in components/reference/constants.js). */

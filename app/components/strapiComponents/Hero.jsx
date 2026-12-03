@@ -36,7 +36,9 @@ function Hero({ pill, title, description, isHomepage, CTA, isMini = false }) {
   heroCards = [];
 
   return (
-    <div className={`hero ${isHomepage? "min-h-[68vh]": isMini? "min-h-[15vh]": "min-h-[48vh]" } flex justify-center items-center relative py-12`}>
+    // isMini (register, win and job pages): on phones the header shrinks so the
+    // form starts on the first screen.
+    <div className={`hero ${isHomepage? "min-h-[68vh] py-12": isMini? "sm:min-h-[15vh] pt-6 pb-1 sm:py-12": "min-h-[48vh] py-12" } flex justify-center items-center relative`}>
       {/* Floating Cards */}
       {floatingCards.map(card => (
         <div key={card.id} className={card.style + ' z-10'}>
@@ -62,19 +64,19 @@ function Hero({ pill, title, description, isHomepage, CTA, isMini = false }) {
       <div className="hero-content container text-center flex justify-center flex-col">
             {
                 pill &&
-                <div className="bg-[#E6F7FB] rounded-[50px] w-fit m-auto py-1 px-3 border border-[#00B4D8]">
+                <div className={`${isMini ? "hidden sm:block" : ""} bg-[#E6F7FB] rounded-[50px] w-fit m-auto py-1 px-3 border border-[#00B4D8]`}>
                     <h4 className="font-gilroy text-lg md:text-2xl font-medium capitalize">{pill}</h4>
                 </div> 
             }
             {
                 title &&
-                <h1 className="hero-title"> 
+                <h1 className={`hero-title ${isMini ? "hero-title-mini" : ""}`}>
                     <ReactMarkdown>{title.replace(/\n/g, "\n\n")}</ReactMarkdown>
                 </h1>
             }
             {
                 description &&
-                <p className={`${isHomepage? "max-w-2xl": "max-w-4xl" } block mx-auto mt-4 sm:text-lg`}>{description}</p>
+                <p className={`${isHomepage? "max-w-2xl": "max-w-4xl" } block mx-auto ${isMini ? "mt-2 sm:mt-4 text-[0.95rem] leading-snug text-gray-600 sm:text-gray-900" : "mt-4"} sm:text-lg`}>{description}</p>
             }
             {/* Hero Section Cards (horizontal) */}
            {isHomepage && (

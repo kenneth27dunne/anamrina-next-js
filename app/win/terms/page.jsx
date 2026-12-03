@@ -40,7 +40,8 @@ export default async function PrizeDrawTerms() {
               <h2 className={h2}>1. The promoter</h2>
               <div className={body}>
                 <p>
-                  The draw is run by Anamrina Recruitment (&quot;we&quot;, &quot;us&quot;). Questions about the draw can
+                  The draw is run by Anamrina Recruitment Solutions Pvt Ltd, trading as Anamrina Recruitment
+                  (&quot;we&quot;, &quot;us&quot;). Questions about the draw can
                   be sent to <a href="mailto:info@anamrinarecruitment.com" className="underline">info@anamrinarecruitment.com</a>.
                 </p>
               </div>

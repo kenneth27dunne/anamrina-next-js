@@ -30,7 +30,8 @@ export default function GoogleAnalyticsAdvanced() {
 
 // Utility functions for tracking custom events
 export const trackEvent = (eventName, parameters = {}) => {
-  if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_GA_ID) {
+  // GA only loads with the visitor's consent; without it there's nothing to send to.
+  if (typeof window !== 'undefined' && process.env.NEXT_PUBLIC_GA_ID && window.gtag) {
     sendGAEvent(eventName, parameters);
   }
 };

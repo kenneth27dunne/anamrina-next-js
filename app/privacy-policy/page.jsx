@@ -1,218 +1,221 @@
-import React from 'react'
+import Link from 'next/link';
+import PolicyPage, { PolicyList, PolicySection, PolicyTable } from '../components/ui/PolicyPage';
+
+// Keep this in step with what the site actually does: the forms
+// (app/api/register-interest, app/api/send-email), where submissions go
+// (lib/sheetBackup.js, lib/mailer.js), the marketing opt-in
+// (lib/marketingConsent.js) and analytics (lib/cookieConsent.js).
+// Update UPDATED whenever the content changes.
+
+const UPDATED = '3 December 2026';
 
 export const metadata = {
-  title: "Privacy Policy - Anamrina Recruitment",
-  description: "Privacy Policy for Anamrina Recruitment. Learn how we collect, use, and protect your personal information.",
-  robots: {
-    index: true,
-    follow: true,
-  },
-  alternates: {
-    canonical: "https://anamrinarecruitment.com/privacy-policy",
-  },
+  title: 'Privacy Policy - Anamrina Recruitment',
+  description:
+    'How Anamrina Recruitment collects, uses and protects your personal data, how long we keep it, and your rights.',
+  robots: { index: true, follow: true },
+  alternates: { canonical: 'https://www.anamrinarecruitment.com/privacy-policy' },
 };
+
+const a = 'text-[#0096B7] underline';
 
 export default function PrivacyPolicy() {
   return (
-    <div className="min-h-screen bg-gray-50">
-      {/* Hero div */}
-      <div className="bg-[#08163B] text-white py-16">
-        <div className="container mx-auto px-6 md:px-12">
-          <div className="max-w-4xl mx-auto text-center">
-            <h1 className="text-4xl md:text-5xl font-bold mb-6">Privacy Policy</h1>
-            <p className="text-xl text-gray-300">
-              Your privacy is important to us. This policy explains how we collect, use, and protect your information.
-            </p>
-            <p className="text-sm text-gray-400 mt-4">
-              Last updated: {new Date().toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' })}
-            </p>
-          </div>
-        </div>
-      </div>
+    <PolicyPage
+      title="Privacy Policy"
+      intro="How we collect, use and look after your personal data, and the rights you have over it."
+      updated={UPDATED}
+    >
+      <PolicySection title="1. Who we are">
+        <p>
+          This website is run by <strong>Anamrina Recruitment Solutions Pvt Ltd</strong>, trading as Anamrina
+          Recruitment (&quot;we&quot;, &quot;us&quot;). We place experienced accountants and bookkeepers in India
+          with businesses in Ireland, acting as their employer in India. We decide how the personal data described
+          here is used, so we&apos;re its controller under data protection law, including the GDPR.
+        </p>
+        <p>
+          For anything about your data, email{' '}
+          <a href="mailto:info@anamrinarecruitment.com" className={a}>
+            info@anamrinarecruitment.com
+          </a>{' '}
+          or write to us at 95 Millennium Business Park, Cappagh Road, Ballycoolin, Dublin 11, D11 YK25, Ireland.
+        </p>
+        <p>
+          This policy covers our website, its forms, our prize draws, and emails and calls with us about our
+          services.
+        </p>
+      </PolicySection>
 
-      {/* Content div */}
-      <div className="py-16">
-        <div className="container mx-auto px-6 md:px-12">
-          <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-lg shadow-lg p-8 md:p-12">
-              
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">1. Information We Collect</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>
-                    We collect information you provide directly to us through our contact forms and 
-                    when you communicate with us about our recruitment services.
-                  </p>
-                  <h3 className="text-lg font-semibold text-[#08163B] mt-6 mb-3">Information You Provide</h3>
-                  <ul className="list-disc list-inside space-y-2 ml-4">
-                    <li>Name and email address (from contact forms)</li>
-                    <li>Professional information (role type, years of experience, skills)</li>
-                    <li>Company name (optional)</li>
-                    <li>Messages and inquiries you send to us</li>
-                    <li>Communication preferences</li>
-                  </ul>
-                  
-                  <h3 className="text-lg font-semibold text-[#08163B] mt-6 mb-3">Automatically Collected Information</h3>
-                  <ul className="list-disc list-inside space-y-2 ml-4">
-                    <li>IP address and browser information</li>
-                    <li>Website usage data through Next.js built-in analytics</li>
-                    <li>Form submission data (temporarily stored during processing)</li>
-                  </ul>
-                </div>
-              </div>
+      <PolicySection title="2. What we collect">
+        <p>
+          <strong>When you register your interest</strong> (on our website, from a QR code or at our stand at an
+          event): your first and last name, business name, role, phone number, email address, and how
+          cloud-based your practice is. We also note whether you entered a prize draw, whether you asked for
+          marketing emails, which page you used and, at events, which event it was.
+        </p>
+        <p>
+          <strong>When you use our contact form:</strong> your name, email address, company, the type of enquiry,
+          experience level and skills you select, and your message.
+        </p>
+        <p>
+          <strong>When you contact us directly</strong> by email or phone: the details you give us and what we
+          discuss.
+        </p>
+        <p>
+          <strong>Technical information:</strong> when you send a form, our server briefly uses your IP address to
+          block spam and abuse; we don&apos;t save it with your details. Our hosting provider keeps short-term
+          server logs, which include IP addresses, for security. If you accept analytics cookies, Google Analytics
+          collects information about how you use the site (see section 8).
+        </p>
+        <p>
+          Our forms are meant for business contacts. Please don&apos;t send us sensitive information such as health
+          details.
+        </p>
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">2. How We Use Your Information</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>We use the information we collect to:</p>
-                  <ul className="list-disc list-inside space-y-2 ml-4">
-                    <li>Respond to your inquiries and provide recruitment services</li>
-                    <li>Match your skills and experience with relevant job opportunities</li>
-                    <li>Connect you with potential employers or candidates</li>
-                    <li>Send you emails about our services (using Nodemailer)</li>
-                    <li>Improve our website and user experience</li>
-                    <li>Comply with legal obligations</li>
-                  </ul>
-                </div>
-              </div>
+      <PolicySection title="3. Why we use it, and our legal basis">
+        <PolicyTable
+          head={['What we do', 'Legal basis']}
+          rows={[
+            [
+              'Reply to your enquiry or registration, and follow up about our services for your business',
+              'Our legitimate interests in answering enquiries and developing our business; and taking steps you ask for before a contract',
+            ],
+            ['Run prize draws you enter: pick and contact the winner', 'Performing the draw terms you accepted'],
+            [
+              'Send you news and offers by email, only if you ticked the box on our form',
+              'Your consent, which you can withdraw at any time',
+            ],
+            ['Measure how our website is used with Google Analytics, only if you accept cookies', 'Your consent'],
+            ['Keep our forms and website secure and free of spam', 'Our legitimate interests in protecting our website'],
+            ['Keep records we must keep by law, and deal with legal claims', 'Legal obligation; our legitimate interests'],
+          ]}
+        />
+        <p>
+          Where we rely on legitimate interests, we&apos;ve weighed them against your rights, and you can object at
+          any time (see section 7). We don&apos;t make decisions about you by automated means alone.
+        </p>
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">3. Information Sharing</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>We may share your information in the following circumstances:</p>
-                  <ul className="list-disc list-inside space-y-2 ml-4">
-                    <li><strong>With Employers:</strong> Your professional information and skills (with your consent)</li>
-                    <li><strong>With Job Seekers:</strong> Job opportunities and employer information</li>
-                    <li><strong>Email Service:</strong> Your contact information is processed through our email system (Nodemailer)</li>
-                    <li><strong>Strapi CMS:</strong> Website content is managed through our content management system</li>
-                    <li><strong>Legal Requirements:</strong> When required by law or to protect our rights</li>
-                    <li><strong>Business Transfers:</strong> In connection with mergers or acquisitions</li>
-                  </ul>
-                </div>
-              </div>
+      <PolicySection title="4. Who sees your data">
+        <p>
+          Our team in Ireland and in India, who need it to reply to you and to run our services. We don&apos;t sell
+          your data. We use these providers, who handle it only on our instructions:
+        </p>
+        <PolicyList
+          items={[
+            <>
+              <strong>Google</strong>: Google Sheets stores our records of form submissions, Gmail sends us alerts
+              about them, and Google Analytics measures website use (with your consent).
+            </>,
+            <>
+              <strong>GoDaddy</strong>: our business email, which receives form submissions and our emails with
+              you.
+            </>,
+            <>
+              <strong>DigitalOcean</strong>: hosts our website, in London.
+            </>,
+          ]}
+        />
+        <p>
+          We may also share data if the law requires it, to protect our rights, or with a buyer if our business is
+          sold, who would have to treat it in line with this policy.
+        </p>
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">4. Data Security</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>
-                    We implement appropriate technical and organizational measures to protect your personal 
-                    information against unauthorized access, alteration, disclosure, or destruction.
-                  </p>
-                  <p>
-                    However, no method of transmission over the internet or electronic storage is 100% secure. 
-                    While we strive to protect your information, we cannot guarantee absolute security.
-                  </p>
-                </div>
-              </div>
+      <PolicySection title="5. Data outside Ireland and the EU">
+        <p>
+          Our team in India can access your details. India isn&apos;t covered by an EU &quot;adequacy&quot;
+          decision, so we protect your data with the European Commission&apos;s Standard Contractual Clauses and
+          our own security measures, and our staff are bound by confidentiality.
+        </p>
+        <p>
+          Our website is hosted in the UK, which the EU recognises as giving adequate protection. Google and
+          GoDaddy may process data in the United States; they rely on the EU-US Data Privacy Framework or Standard
+          Contractual Clauses. You can ask us for more information about these safeguards.
+        </p>
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">5. Your Rights</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>Depending on your location, you may have the following rights:</p>
-                  <ul className="list-disc list-inside space-y-2 ml-4">
-                    <li>Access to your personal information</li>
-                    <li>Correction of inaccurate information</li>
-                    <li>Deletion of your personal information</li>
-                    <li>Restriction of processing</li>
-                    <li>Data portability</li>
-                    <li>Objection to processing</li>
-                    <li>Withdrawal of consent</li>
-                  </ul>
-                  <p className="mt-4">
-                    To exercise these rights, please contact us using the information provided in the 
-                    "Contact Us" div below.
-                  </p>
-                </div>
-              </div>
+      <PolicySection title="6. How long we keep it">
+        <PolicyTable
+          head={['Data', 'How long']}
+          rows={[
+            ['Enquiries and registrations', '2 years after we were last in touch, then deleted'],
+            [
+              'Prize draw entry records',
+              '3 months after the winner is confirmed (your enquiry details are kept as above)',
+            ],
+            ['Marketing emails', 'Until you unsubscribe. We then keep a note of that so we don’t email you again'],
+            ['Submissions our spam filter catches', '3 months'],
+            ['Google Analytics data', 'Up to 14 months'],
+            ['If you become a client', 'As long as needed for our contract, and for the periods tax and company law require'],
+          ]}
+        />
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">6. Cookies and Tracking</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>
-                    Our website uses minimal cookies and tracking technologies. We primarily use:
-                  </p>
-                  <ul className="list-disc list-inside space-y-2 ml-4">
-                    <li>Essential cookies for website functionality</li>
-                    <li>Next.js built-in performance monitoring</li>
-                    <li>Form data temporarily stored during submission</li>
-                  </ul>
-                  <p>
-                    For detailed information about our use of cookies, please see our 
-                    <a href="/cookies-policy" className="text-blue-600 hover:text-blue-800 underline"> Cookies Policy</a>.
-                  </p>
-                </div>
-              </div>
+      <PolicySection title="7. Your rights">
+        <p>You have the right to:</p>
+        <PolicyList
+          items={[
+            'get a copy of the data we hold about you',
+            'have it corrected if it’s wrong',
+            'have it deleted',
+            'restrict how we use it',
+            'object to us using it, including for marketing at any time',
+            'receive it in a format you can take elsewhere, where that applies',
+            'withdraw your consent at any time, without affecting anything we did before',
+          ]}
+        />
+        <p>
+          To use any of these rights, or to stop marketing emails, email{' '}
+          <a href="mailto:info@anamrinarecruitment.com" className={a}>
+            info@anamrinarecruitment.com
+          </a>
+          . Every marketing email also has an unsubscribe link. We&apos;ll reply within one month and may ask you
+          to confirm who you are.
+        </p>
+        <p>
+          You can also complain to the Data Protection Commission in Ireland at{' '}
+          <a href="https://www.dataprotection.ie" className={a} target="_blank" rel="noopener noreferrer">
+            dataprotection.ie
+          </a>
+          . We&apos;d appreciate the chance to sort things out first, so please contact us.
+        </p>
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">7. International Data Transfers</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>
-                    As a global recruitment platform, we may transfer your personal information to countries 
-                    outside your country of residence. We ensure appropriate safeguards are in place to protect 
-                    your information in accordance with applicable data protection laws.
-                  </p>
-                </div>
-              </div>
+      <PolicySection title="8. Cookies">
+        <p>
+          We only use analytics cookies if you accept them, and you can change your choice at any time from the
+          &quot;Cookie settings&quot; link at the bottom of every page. Our{' '}
+          <Link href="/cookies-policy" className={a}>
+            cookie policy
+          </Link>{' '}
+          lists everything our website stores on your device.
+        </p>
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">8. Data Retention</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>
-                    We retain your personal information for as long as necessary to provide our services, 
-                    comply with legal obligations, resolve disputes, and enforce our agreements. When we no 
-                    longer need your information, we will securely delete or anonymize it.
-                  </p>
-                </div>
-              </div>
+      <PolicySection title="9. Keeping your data safe">
+        <p>
+          We limit access to the people who need it, use providers with strong security, send website forms over
+          an encrypted connection, and require our team to keep your data confidential. No system is completely
+          secure, but we work to protect your data and will tell you and the Data Protection Commission about a
+          breach where the law requires.
+        </p>
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">9. Children's Privacy</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>
-                    Our services are not intended for children under 16 years of age. We do not knowingly 
-                    collect personal information from children under 16. If we become aware that we have 
-                    collected information from a child under 16, we will take steps to delete such information.
-                  </p>
-                </div>
-              </div>
+      <PolicySection title="10. Children">
+        <p>
+          Our services are for businesses and our prize draws are for adults. We don&apos;t knowingly collect data
+          from anyone under 18.
+        </p>
+      </PolicySection>
 
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">10. Changes to This Policy</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>
-                    We may update this Privacy Policy from time to time. We will notify you of any material 
-                    changes by posting the new Privacy Policy on this page and updating the "Last updated" date. 
-                    We encourage you to review this Privacy Policy periodically.
-                  </p>
-                </div>
-              </div>
-
-              <div className="mb-8">
-                <h2 className="text-2xl font-bold text-[#08163B] mb-4">11. Contact Us</h2>
-                <div className="space-y-4 text-gray-700">
-                  <p>If you have any questions about this Privacy Policy, please contact us:</p>
-                  <div className="bg-gray-50 p-6 rounded-lg">
-                    <p><strong>Email:</strong> <a href="mailto:info@anamrinarecruitment.com" className="text-blue-600 hover:text-blue-800">info@anamrinarecruitment.com</a></p>
-                    <p><strong>Phone:</strong> +353 858 239 516 (Ireland) | +91 896 819 0404 (India)</p>
-                    <p><strong>Address:</strong></p>
-                    <div className="ml-4">
-                      <p>Ireland Office:<br />
-                      95 Millennium Business Park,<br />
-                      Cappagh Road, Ballycoolin,<br />
-                      Dublin 11, D11 YK25, Ireland</p>
-                      <p className="mt-2">India Office:<br />
-                      613-617, 6th Floor,<br />
-                      Motiaz Royal Business Park,<br />
-                      Zirakpur - 140603, Punjab, India</p>
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  )
+      <PolicySection title="11. Changes to this policy">
+        <p>
+          We&apos;ll update this policy when our use of personal data changes, and change the date at the top. If
+          a change is significant, we&apos;ll tell people it affects.
+        </p>
+      </PolicySection>
+    </PolicyPage>
+  );
 }

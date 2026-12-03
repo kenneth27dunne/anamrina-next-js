@@ -1,5 +1,6 @@
 import { getMailConfig, smtpErrorMessage, verifySmtp } from "../../lib/mailer";
 import { handleFormSubmission } from "../../lib/formSubmission";
+import { marketingColumn } from "../../lib/marketingConsent";
 
 // Order here is the column order in the Sheet and the line order in the email.
 const FIELDS = [
@@ -37,5 +38,6 @@ export async function POST(req) {
     longFieldKey: "message",
     subject: (d) => `New Contact Form Submission from ${d.name}`,
     replyName: (d) => d.name,
+    extraColumns: async (raw) => ({ columns: marketingColumn(raw) }),
   });
 }

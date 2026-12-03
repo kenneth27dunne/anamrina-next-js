@@ -1,13 +1,14 @@
 import { handleFormSubmission } from "../../lib/formSubmission";
 import { drawEntryValue } from "../../lib/prizeDraw";
 import { CLOUD_SETUP_VALUES } from "../../lib/registerOptions";
+import { marketingColumn } from "../../lib/marketingConsent";
 
 // Which page the sign-up came from: /register (the original QR code and site links)
 // or /win (the prize draw QR code).
 const SOURCES = { "/register": "Register page", "/win": "Prize draw page (/win)" };
 
 async function extraColumns(raw) {
-  const columns = { Source: SOURCES[raw?.source] || "Register page" };
+  const columns = { Source: SOURCES[raw?.source] || "Register page", ...marketingColumn(raw) };
   if (raw?.drawEntry !== true) return { columns };
 
   const entry = await drawEntryValue(raw.drawName);
