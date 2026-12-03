@@ -74,10 +74,11 @@ export default function UnderConstructionPage() {
           </p>
           
           <div className="flex justify-center">
-            <Link href="/register">
-              <button className="btn btn-primary text-sm sm:text-base md:text-lg px-6 sm:px-8 py-3 sm:py-4">
-                Register Your Interest
-              </button>
+            <Link
+              href="/register"
+              className="btn btn-primary text-sm sm:text-base md:text-lg px-6 sm:px-8 py-3 sm:py-4"
+            >
+              Register Your Interest
             </Link>
           </div>
         </div>

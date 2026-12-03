@@ -1,7 +1,13 @@
 import Link from 'next/link';
-import PolicyPage, { PolicyList, PolicySection, PolicyTable } from '../components/ui/PolicyPage';
+import PolicyPage, { PolicyList, PolicySection, PolicyTable } from '../../components/ui/PolicyPage';
 import CookieSettingsLink from './CookieSettingsLink';
 
+// The Cookie Policy, shown at /cookies-policy through a rewrite in next.config.mjs.
+// It lives in app/legal/cookies, not app/cookies-policy, because Next.js names a
+// page's code file after its folder, and ad blockers using the AdGuard cookie-notice
+// lists block every file under ".../cookies-policy/". That crashed the site whenever
+// a visitor with one of those lists followed a link to this page.
+//
 // Lists everything the site stores on a visitor's device. Keep it in step with
 // lib/cookieConsent.js, components/GoogleAnalytics.jsx, components/ui/TurnstileWidget.jsx
 // and register/useEventMode.js.

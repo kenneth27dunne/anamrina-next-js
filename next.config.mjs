@@ -41,6 +41,11 @@ const nextConfig = {
     poweredByHeader: false,
     generateEtags: true,
     trailingSlash: false,
+    // The Cookie Policy's code lives in app/legal/cookies: ad blockers block any file
+    // under ".../cookies-policy/" (see that page). /legal/cookies itself is never linked.
+    async rewrites() {
+        return [{ source: '/cookies-policy', destination: '/legal/cookies' }];
+    },
 };
 
 export default nextConfig;

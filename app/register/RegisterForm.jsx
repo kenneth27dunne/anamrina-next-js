@@ -289,7 +289,7 @@ export default function RegisterForm({ draw = null }) {
           />
           <span style={{ fontSize: '0.9rem', color: '#2D3748' }}>
             Enter me into the prize draw. I&apos;ve read and accept the{' '}
-            <Link href="/win/terms" target="_blank" style={{ textDecoration: 'underline' }}>
+            <Link href="/win/terms" target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>
               draw terms
             </Link>
             .
@@ -302,7 +302,8 @@ export default function RegisterForm({ draw = null }) {
             <MarketingOptIn id="register-marketingOptIn" checked={marketingOptIn} onChange={setMarketingOptIn} />
             <p style={{ fontSize: '0.75rem', color: '#718096', margin: '4px 0 18px' }}>
               We&apos;ll use these details to follow up on your enquiry. See our{' '}
-              <Link href="/privacy-policy" style={{ textDecoration: 'underline' }}>
+              {/* New tab, so following it doesn't lose what the visitor has typed. */}
+              <Link href="/privacy-policy" target="_blank" rel="noopener" style={{ textDecoration: 'underline' }}>
                 privacy policy
               </Link>{' '}
               for how we look after them.

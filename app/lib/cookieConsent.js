@@ -1,7 +1,7 @@
 // The visitor's cookie choice. Google Analytics only loads after "Accept".
 // The choice is kept in this browser's storage (not a cookie) and asked again
 // after 6 months, in line with the Data Protection Commission's guidance.
-// See app/cookies-policy/page.jsx, which lists everything the site stores.
+// See app/legal/cookies/page.jsx (the Cookie Policy), which lists everything the site stores.
 
 export const CONSENT_KEY = 'anamrina-cookie-consent';
 export const CONSENT_CHANGED = 'anamrina-consent-changed';
