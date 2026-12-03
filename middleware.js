@@ -30,6 +30,9 @@ export function middleware(request) {
       return NextResponse.next();
     }
     
+    // /under-construction is never cached (see its page.jsx). Background page-data
+    // requests are redirected here too, and a cached copy of that data was once
+    // served to visitors as raw code instead of the page.
     return NextResponse.redirect(new URL('/under-construction', request.url));
   }
 

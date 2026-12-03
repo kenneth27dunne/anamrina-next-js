@@ -3,6 +3,12 @@ import Image from 'next/image';
 import DarkLogo from '../assets/full name globe dark_300x87.png';
 import LightLogo from '../assets/full name globe dark_300x87.png';
 
+// Never cached by the CDN. Every blocked page redirects here, including Next.js's
+// background page-data requests (from menu links on /register and /win). When this
+// page was cached, DigitalOcean's CDN stored that data under this address and showed
+// it to visitors as raw code instead of the page.
+export const dynamic = 'force-dynamic';
+
 export default function UnderConstructionPage() {
   return (
     <>
