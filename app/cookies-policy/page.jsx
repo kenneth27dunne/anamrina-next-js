@@ -3,8 +3,8 @@ import PolicyPage, { PolicyList, PolicySection, PolicyTable } from '../component
 import CookieSettingsLink from './CookieSettingsLink';
 
 // Lists everything the site stores on a visitor's device. Keep it in step with
-// lib/cookieConsent.js, components/GoogleAnalytics.jsx and register/useEventMode.js.
-// If Cloudflare Turnstile (the forms' bot check) is switched on, add it here.
+// lib/cookieConsent.js, components/GoogleAnalytics.jsx, components/ui/TurnstileWidget.jsx
+// and register/useEventMode.js.
 
 const UPDATED = '3 December 2026';
 
@@ -59,6 +59,13 @@ export default function CookiePolicy() {
               'Keeps track of your visit (for example, how many pages you view)',
               'Cookie, analytics: only if you accept',
               '2 years',
+            ],
+            [
+              'Cloudflare Turnstile',
+              'Cloudflare',
+              'Runs a security check in the background on our forms to stop automated spam. It looks at signals from your browser and doesn’t track you for advertising',
+              'Security check, strictly necessary: only on pages with a form',
+              'Only while you use the form',
             ],
             [
               <>

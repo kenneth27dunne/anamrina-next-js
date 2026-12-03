@@ -115,6 +115,10 @@ export default function PrivacyPolicy() {
             <>
               <strong>DigitalOcean</strong>: hosts our website, in London.
             </>,
+            <>
+              <strong>Cloudflare</strong>: Turnstile, a security check on our forms that stops automated spam. It
+              sees technical information from your browser, such as your IP address, when you use a form.
+            </>,
           ]}
         />
         <p>
@@ -130,8 +134,8 @@ export default function PrivacyPolicy() {
           our own security measures, and our staff are bound by confidentiality.
         </p>
         <p>
-          Our website is hosted in the UK, which the EU recognises as giving adequate protection. Google and
-          GoDaddy may process data in the United States; they rely on the EU-US Data Privacy Framework or Standard
+          Our website is hosted in the UK, which the EU recognises as giving adequate protection. Google,
+          GoDaddy and Cloudflare may process data in the United States; they rely on the EU-US Data Privacy Framework or Standard
           Contractual Clauses. You can ask us for more information about these safeguards.
         </p>
       </PolicySection>
