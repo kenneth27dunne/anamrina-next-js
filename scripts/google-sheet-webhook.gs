@@ -7,6 +7,9 @@
  *                  once to generate it.
  *   DRAW_SHEET_ID  The separate prize draw settings spreadsheet. Run
  *                  setupDrawSheet() once to create it.
+ *   TEST_SHEET_ID  The separate spreadsheet for test-site rows ("TEST - ..."
+ *                  tabs), so they never show in the live leads Sheet. Run
+ *                  setupTestSheet() once to create it and move the old tabs.
  *
  * For each new row, Gmail emails a short alert to the comma-separated list the
  * website sends (its SHEET_NOTIFY_TO setting). That alert doesn't depend on the
@@ -44,7 +47,7 @@ function doPost(e) {
       lock.releaseLock();
     }
 
-    notify_(String(payload.notify || ''), form, fields);
+    notify_(String(payload.notify || ''), form, fields, targetSpreadsheet_(form));
     return json_({ ok: true });
   } catch (err) {
     return json_({ ok: false, error: String(err && err.message || err) });
@@ -193,8 +196,53 @@ function readDrawSettings_(label) {
   return best;
 }
 
+// Test-site rows ("TEST - Register Interest", "TEST - Contact", "TEST - Spam")
+// go to their own spreadsheet once setupTestSheet() has been run. Until then
+// they stay in this one, as before.
+var TEST_PREFIX_ = /^TEST - /;
+
+function targetSpreadsheet_(form) {
+  if (TEST_PREFIX_.test(form)) {
+    var id = PropertiesService.getScriptProperties().getProperty('TEST_SHEET_ID');
+    if (id) return SpreadsheetApp.openById(id);
+  }
+  return SpreadsheetApp.getActiveSpreadsheet();
+}
+
+// Run once from the editor (safe to run again). Creates the "Anamrina Website
+// Submissions (TEST)" spreadsheet, or reuses it, and moves every "TEST - ..."
+// tab out of the live leads Sheet into it.
+function setupTestSheet() {
+  var props = PropertiesService.getScriptProperties();
+  var id = props.getProperty('TEST_SHEET_ID');
+  var testSs = id ? SpreadsheetApp.openById(id) : SpreadsheetApp.create('Anamrina Website Submissions (TEST)');
+  props.setProperty('TEST_SHEET_ID', testSs.getId());
+  testSs.setSpreadsheetTimeZone(IRISH_TIME_);
+
+  var leads = SpreadsheetApp.getActiveSpreadsheet();
+  leads.getSheets().forEach(function (sheet) {
+    var name = sheet.getName();
+    if (!TEST_PREFIX_.test(name)) return;
+    var existing = testSs.getSheetByName(name);
+    if (existing) {
+      // Already moved once: add the rows that arrived since, under the same headers.
+      if (sheet.getLastRow() > 1) {
+        var rows = sheet.getRange(2, 1, sheet.getLastRow() - 1, sheet.getLastColumn()).getValues();
+        existing.getRange(existing.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
+      }
+    } else {
+      sheet.copyTo(testSs).setName(name);
+    }
+    leads.deleteSheet(sheet);
+  });
+
+  var blank = testSs.getSheetByName('Sheet1');
+  if (blank && testSs.getSheets().length > 1 && blank.getLastRow() === 0) testSs.deleteSheet(blank);
+  console.log('Test spreadsheet: ' + testSs.getUrl());
+}
+
 function appendRow_(form, fields) {
-  var ss = SpreadsheetApp.getActiveSpreadsheet();
+  var ss = targetSpreadsheet_(form);
   var sheet = ss.getSheetByName(form) || ss.insertSheet(form);
   var keys = Object.keys(fields);
 
@@ -224,7 +272,7 @@ function safeCell_(value) {
   return /^[=+\-@]/.test(text) ? "'" + text : text;
 }
 
-function notify_(list, form, fields) {
+function notify_(list, form, fields, ss) {
   var to = list.split(',').map(function (s) { return s.trim(); }).filter(Boolean).join(',');
   if (!to) return;
   try {
@@ -234,7 +282,7 @@ function notify_(list, form, fields) {
     MailApp.sendEmail({
       to: to,
       subject: 'New ' + form + ' submission (saved to Google Sheet)',
-      body: lines.join('\n') + '\n\nSheet: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl(),
+      body: lines.join('\n') + '\n\nSheet: ' + ss.getUrl(),
     });
   } catch (err) {
     // The row is already saved; a failed alert must not fail the request.

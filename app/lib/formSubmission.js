@@ -91,6 +91,7 @@ async function sendNotification({ title, subject, row, replyTo, sheetSaved, site
     from: `"Anamrina Website" <${mail.user}>`,
     replyTo,
     to: mail.to,
+    cc: mail.cc,
     subject: `${subjectPrefix(site)}${sheetSaved ? "" : "[NOT SAVED TO SHEET] "}${subject}`,
     text,
     html,

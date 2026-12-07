@@ -31,6 +31,7 @@ Variables**. Tick **Encrypt** for the secret.
 | Setting | Test site (anamrina-dev) and local | Live site (whale-app) |
 | --- | --- | --- |
 | `EMAIL_TO` | your own address | Anamrina's addresses, comma-separated |
+| `EMAIL_CC` | *(leave unset)* | addresses copied on every form email, e.g. `robbie@anamrina.com` |
 | `SHEET_NOTIFY_TO` | your own address | Anamrina's addresses, comma-separated |
 | `FORM_ENV_LABEL` | `TEST` | *(leave unset)* |
 | `SHEET_WEBHOOK_URL` | the web app URL (the same for both) | the same |
@@ -41,9 +42,11 @@ Variables**. Tick **Encrypt** for the secret.
 A list is written like `a@anamrinarecruitment.com, b@anamrinarecruitment.com`. Changing a list
 in DigitalOcean redeploys the site. No code change is needed.
 
-`FORM_ENV_LABEL=TEST` adds `[TEST]` to every email subject and saves rows to separate
-**TEST - Register Interest** and **TEST - Contact** tabs, so test submissions never mix with
-real leads.
+`FORM_ENV_LABEL=TEST` adds `[TEST]` to every email subject and saves rows to
+**TEST - Register Interest**, **TEST - Contact** and **TEST - Spam** tabs in a separate
+spreadsheet, **Anamrina Website Submissions (TEST)**, so test submissions never show in the
+live Sheet. (Until `setupTestSheet` has been run once, see below, those tabs are created in
+the live Sheet instead.)
 
 ## Which site sent it
 
@@ -214,6 +217,12 @@ The script also serves the prize draw settings (`?draw=1`, or `?draw=TEST` for t
 They come from the separate **Anamrina Prize Draw Settings** spreadsheet. To create it, choose
 **setupDrawSheet** in the function list and click **Run** once. That saves its ID as the
 `DRAW_SHEET_ID` script property and sets up both **Prize draws** tabs. Until then, no draw runs.
+
+Test-site rows go to their own spreadsheet, **Anamrina Website Submissions (TEST)**. To create
+it, choose **setupTestSheet** in the function list and click **Run** once. That saves its ID as
+the `TEST_SHEET_ID` script property and moves any **TEST - ...** tabs out of the live Sheet.
+It's safe to run again: rows that landed in a TEST tab in the meantime are added to the test
+spreadsheet.
 
 Gmail allows about 100 alert emails a day from a personal Google account. Each recipient
 counts towards that.

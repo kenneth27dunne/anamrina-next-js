@@ -10,6 +10,8 @@ export function getMailConfig() {
   const pass = process.env.EMAIL_PASS;
   // EMAIL_TO may be a comma-separated list: "a@x.com, b@x.com".
   const to = process.env.EMAIL_TO || user;
+  // EMAIL_CC: optional comma-separated list copied on every form email.
+  const cc = process.env.EMAIL_CC?.trim() || undefined;
   const port = Number(process.env.EMAIL_PORT) || 587;
 
   if (!host || !user || !pass) {
@@ -35,6 +37,7 @@ export function getMailConfig() {
     }),
     user,
     to,
+    cc,
   };
 }
 
