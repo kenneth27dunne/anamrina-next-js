@@ -10,6 +10,9 @@
 const CACHE_MS = 3 * 60 * 1000;
 const STALE_MS = 60 * 60 * 1000;
 const TIMEOUT_MS = 8000;
+// Checking an entry can wait longer than a page load: Apps Script sometimes takes
+// 20-30 seconds to answer, and the form already waits that long for the Sheet.
+const ENTRY_TIMEOUT_MS = 25000;
 const TIME_ZONE = "Europe/Dublin";
 
 let cached = null; // { settings, at }
@@ -37,14 +40,14 @@ export function formatClosingDate(isoDate) {
   );
 }
 
-async function fetchSettings() {
+async function fetchSettings(timeoutMs) {
   const url = process.env.SHEET_WEBHOOK_URL;
   if (!url) throw new Error("SHEET_WEBHOOK_URL is not set.");
   const label = process.env.FORM_ENV_LABEL?.trim();
   const query = `draw=${encodeURIComponent(label || "1")}`;
 
   const controller = new AbortController();
-  const timer = setTimeout(() => controller.abort(), TIMEOUT_MS);
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
   try {
     const res = await fetch(`${url}${url.includes("?") ? "&" : "?"}${query}`, {
       redirect: "follow",
@@ -65,8 +68,8 @@ async function fetchSettings() {
 
 let refreshing = null; // the fetch in progress, so visitors share one
 
-function refresh() {
-  refreshing ??= fetchSettings()
+function refresh(timeoutMs = TIMEOUT_MS) {
+  refreshing ??= fetchSettings(timeoutMs)
     .then((settings) => {
       cached = { settings, at: Date.now() };
       return settings;
@@ -104,7 +107,9 @@ async function getSettings() {
  */
 export async function drawEntryValue(clientDrawName, now = new Date()) {
   const claimed = String(clientDrawName || "").trim().slice(0, 80) || "unknown draw";
-  const settings = await getSettings();
+  // With no copy yet (e.g. just after a redeploy) the quick check can time out,
+  // so try once more with a longer wait before giving up.
+  const settings = (await getSettings()) ?? (await refresh(ENTRY_TIMEOUT_MS));
   if (!settings) return `${claimed} (could not check the draw was open)`;
   const open = await getOpenDraw(now);
   if (!open) return `Not entered: draw closed (${claimed})`;
